@@ -1,0 +1,119 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Conditional ZF-independence of the exact 189-state machine"
+  description: >-
+    A binary 189-state Turing machine with a contextual scanner that, under
+    consistency of first-order ZF, runs forever from the blank tape and has no
+    ZF proof of its nonhalting. Arithmetic Sigma-1 soundness implies
+    unprovability in both directions. The halting sentence expresses the
+    literal machine's behavior in every ZF model. This lowers the known upper
+    bound for ZF-independence of Busy Beaver values from 191 to 189 states.
+  authors: ["FireflySentinel"]
+  license: "MIT"
+  responsible_maintainers: ["FireflySentinel"]
+
+classification:
+  arxiv: ["math.LO", "cs.LO"]
+  msc2020: ["03F30", "03D10"]
+
+sources:
+  - title: "A 189-state binary Turing machine whose blank-tape halting is independent of ZF"
+    type: original-proof
+    relationship: other
+    location: "README.md and ZF189/data/zf189.tm in this repository"
+  - title: "Conditional ZF-independence of a 192-state Turing machine (ZF192)"
+    authors: ["James Chang"]
+    type: formalization
+    id: "https://github.com/jamesyc/BusyBeaver/tree/88c1fdbb/ZF192"
+    relationship: background
+    note: >-
+      ZF189 reuses the ZF192 proof architecture. Vendor/ is byte-for-byte
+      identical to ZF192; Support/ is modified (43 files) to use a
+      negative-matrix, non-pointed gate.
+    license: "MIT"
+    author_endorsement: not-contacted
+  - title: "K215 optimization research notes (negative-matrix formula)"
+    authors: ["Elliot Glazer"]
+    type: other
+    id: "https://github.com/elliotglazer/busy-beaver/blob/ee9604abf55dcbb6b7e3bf4b4cc05a4b0b39e403/research-notes/k215-optimization/research/k-schema.txt"
+    relationship: background
+    note: >-
+      The negative-matrix reformulation of the gate formula (nksMinus) comes
+      from these notes. No code or text from this repository is included here;
+      the Lean development of the new gate is new.
+    author_endorsement: not-contacted
+
+related_formalizations:
+  - id: "https://github.com/jamesyc/BusyBeaver/tree/88c1fdbb/ZF192"
+    relationship: builds-on
+    note: >-
+      Same statement standard; a different literal table, a permuted register
+      assignment, a re-synthesized contextual decoder and a new gate in the
+      Support library.
+  - id: "https://github.com/FireflySentinel/busy-beaver-llm-experiment/tree/375beaa2ebff6ff9b7fcb45723c13831a4f6e38e/ZF191"
+    relationship: builds-on
+    note: "Same register permutation; ZF189 adds the negative-matrix gate and a new decoder."
+
+status:
+  scope: >-
+    The exact literal machine's conditional nonhalting and ZF-independence.
+    As in ZF192, the proof uses standard-tape halting equivalence with the
+    source and an internal implication from source-calculus refutations to
+    physical halting.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: agent
+      models: ["Gemini 4 Neon"]
+      framework: "Antigravity CLI"
+      tool_setup: >-
+        The agent extended its C++ contextual decoder synthesizer (ZF189/synth),
+        combined the ZF191 register permutation with a negative-matrix gate and
+        a re-associated register-program tree, and generated and checked the
+        Lean instantiation on a cloud machine.
+      cost:
+        wall_time: "about 3 hours after ZF191"
+        spend_usd: "about 8 USD of cloud compute plus subscription"
+        hardware: "local machine and a 96-core cloud VM"
+      prompting_notes: "Asked to keep lowering the ZF-independence upper bound below 191, with a Lean proof."
+  spend_usd: "about 8 USD of cloud compute plus subscription"
+  notes: >-
+    The construction and its Lean proof were produced by an LLM agent. A human
+    set the goal and checked results only through automated tools.
+
+fidelity:
+  divergences: "none known"
+
+review:
+  status: "self-assessed"
+  reviewers: ["none"]
+  notes: >-
+    Independent re-check by a separate AI agent: clean rebuild with a freshly
+    downloaded Mathlib cache (1,722 jobs); axiom audit; the dependency
+    closures of both theorem types agree between Challenge-only and
+    Solution-only environments; nanoda 0.4.19 kernel replay of 25,451
+    declarations with no errors; an independent C simulator reproduces the
+    startup checkpoints. No human mathematical review.
+
+alignment:
+  namespace: "PalomarZF189"
+  statements:
+    - source: "Conditional ZF-independence of blank-tape halting."
+      lean: "PalomarZF189.exact189Claim"
+      module: "ZF189.Solution"
+      status: "proved"
+    - source: "Blank-tape nonhalting under consistency of ZF."
+      lean: "PalomarZF189.nonhalting_of_consistent"
+      module: "ZF189.Solution"
+      status: "proved"
+
+acknowledgements: >-
+  James Chang's ZF192 (MIT) supplies the proof architecture and Support library
+  that ZF189 modifies; Elliot Glazer's research notes supply the
+  negative-matrix gate formula; the vendored Foundation library
+  (FormalizedFormalLogic); the Busy Beaver Challenge community.

@@ -1,0 +1,14 @@
+{
+  "challenge_module": "ZF189.Challenge",
+  "solution_module": "ZF189.Solution",
+  "theorem_names": [
+    "PalomarZF189.exact189Claim",
+    "PalomarZF189.nonhalting_of_consistent"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

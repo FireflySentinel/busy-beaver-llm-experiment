@@ -14,3 +14,13 @@ jobs:
       mode: full
       execution_profile: palomar-standard-v1
       options: '{"project_path":"ZF191","comparator_config_path":"ZF191/comparator.json","authorization_relationship":"I am a responsible author or maintainer"}'
+  palomar-preflight-zf189:
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@351a8fde2398f75215fc3e4ada37061d0ef4f151
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: 351a8fde2398f75215fc3e4ada37061d0ef4f151
+      request_id: preflightzf2
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"project_path":"ZF189","comparator_config_path":"ZF189/comparator.json","authorization_relationship":"I am a responsible author or maintainer"}'
