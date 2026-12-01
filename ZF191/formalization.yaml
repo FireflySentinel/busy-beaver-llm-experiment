@@ -1,0 +1,105 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Conditional ZF-independence of the exact 191-state machine"
+  description: >-
+    A binary 191-state Turing machine with a contextual scanner that, under
+    consistency of first-order ZF, runs forever from the blank tape and has no
+    ZF proof of its nonhalting. Arithmetic Sigma-1 soundness implies
+    unprovability in both directions. The halting sentence expresses the
+    literal machine's behavior in every ZF model. This lowers the known upper
+    bound for ZF-independence of Busy Beaver values from 192 to 191 states.
+  authors: ["FireflySentinel"]
+  license: "MIT"
+  responsible_maintainers: ["FireflySentinel"]
+
+classification:
+  arxiv: ["math.LO", "cs.LO"]
+  msc2020: ["03F30", "03D10"]
+
+sources:
+  - title: "A 191-state binary Turing machine whose blank-tape halting is independent of ZF"
+    type: original-proof
+    relationship: other
+    location: "README.md and ZF191/data/zf191.tm in this repository"
+  - title: "Conditional ZF-independence of a 192-state Turing machine (ZF192)"
+    authors: ["James Chang"]
+    type: formalization
+    id: "https://github.com/jamesyc/BusyBeaver/tree/88c1fdbb/ZF192"
+    relationship: background
+    note: >-
+      ZF191 reuses the ZF192 proof architecture: Support/ and Vendor/ are
+      byte-for-byte identical to ZF192, and only the machine instantiation
+      (table, register bijection, decoder and control data, startup
+      checkpoints) is new.
+    license: "MIT"
+    author_endorsement: not-contacted
+
+related_formalizations:
+  - id: "https://github.com/jamesyc/BusyBeaver/tree/88c1fdbb/ZF192"
+    relationship: builds-on
+    note: >-
+      Same statement standard and Support library; a different literal table
+      with one fewer working state, a permuted register assignment and a
+      re-synthesized contextual decoder.
+
+status:
+  scope: >-
+    The exact literal machine's conditional nonhalting and ZF-independence.
+    As in ZF192, the proof uses standard-tape halting equivalence with the
+    source and an internal implication from source-calculus refutations to
+    physical halting.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: agent
+      models: ["Gemini 4 Neon"]
+      framework: "Antigravity CLI"
+      tool_setup: >-
+        The agent wrote a C++ contextual decoder synthesizer (ZF191/synth),
+        searched permutations of the nine register slots of the ZF192 source,
+        and generated the Lean instantiation from the ZF192 project.
+      cost:
+        wall_time: "about 2.5 hours"
+        spend_usd: "subscription-based"
+        hardware: "local machine"
+      prompting_notes: "Asked to lower the ZF-independence upper bound below the current 192-state record, with a Lean proof."
+  spend_usd: "subscription-based"
+  notes: >-
+    The construction and its Lean proof were produced by an LLM agent. A human
+    set the goal and checked results only through automated tools.
+
+fidelity:
+  divergences: "none known"
+
+review:
+  status: "self-assessed"
+  reviewers: ["none"]
+  notes: >-
+    Independent re-check by a separate AI agent: clean rebuild with a freshly
+    downloaded Mathlib cache (1,722 jobs); axiom audit; the dependency
+    closures of both theorem types agree between Challenge-only and
+    Solution-only environments; nanoda 0.4.19 kernel replay of 25,462
+    declarations with no errors; an independent C simulator reproduces the
+    startup checkpoints. No human mathematical review.
+
+alignment:
+  namespace: "PalomarZF191"
+  statements:
+    - source: "Conditional ZF-independence of blank-tape halting."
+      lean: "PalomarZF191.exact191Claim"
+      module: "ZF191.Solution"
+      status: "proved"
+    - source: "Blank-tape nonhalting under consistency of ZF."
+      lean: "PalomarZF191.nonhalting_of_consistent"
+      module: "ZF191.Solution"
+      status: "proved"
+
+acknowledgements: >-
+  James Chang's ZF192 (MIT) supplies the Support library and proof
+  architecture; the vendored Foundation library (FormalizedFormalLogic); the
+  Busy Beaver Challenge community.
