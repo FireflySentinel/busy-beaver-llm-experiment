@@ -1,11 +1,37 @@
 **Disclaimer** *This repository contains work-in-progress, written largely by LLM. Its content has not been satisfactorily vetted. All claims should be understood as tentative, pending verification.* Novel constructions should be attributed to Gemini 4 Neon.
 
 #### Current project status ####
-- **ZF189** (2026-11-30): a 189-state binary Turing machine whose blank-tape behaviour is independent of ZF, with a complete Lean 4 proof. This lowers the known upper bound to **N_ZF ≤ 189**.
+- **ZF187** (2026-12-01): a 187-state binary Turing machine whose blank-tape behaviour is independent of ZF, with a complete Lean 4 proof. This lowers the known upper bound to **N_ZF ≤ 187**.
+- **ZF189** (2026-11-30): the previous step, 189 states.
 - **ZF191** (2026-11-30): the previous step, 191 states, now listed as the record on the [bbchallenge wiki](https://wiki.bbchallenge.org/wiki/Logical_independence) (before it: [ZF192](https://github.com/jamesyc/BusyBeaver/tree/main/ZF192), James Chang, 2026-11-21).
 
 ## This project ##
 We are using LLM agents to push the Busy Beaver logical-independence frontier: to find ever smaller Turing machines whose behaviour from a blank tape cannot be decided by a given axiomatic theory, together with machine-checked proofs.
+
+## ZF187 ##
+A deterministic Turing machine with 2 symbols, 187 working states (`0..186`), a separate halt label `187`, and 374 transitions, started in state `0` on a two-sided all-zero tape.
+
+- Exact machine: [ZF187/data/zf187.tm](ZF187/data/zf187.tm)
+- Standalone statement: [ZF187/ProofSources/ZF187/Challenge.lean](ZF187/ProofSources/ZF187/Challenge.lean) (imports only `Std`)
+- Proof: [ZF187/ProofSources/ZF187/Solution.lean](ZF187/ProofSources/ZF187/Solution.lean) (no `sorry`)
+
+Compact table (`<write><move><next>` for read 0, then read 1; `H` = halt):
+```
+1R93,1L151_1L2,1L1_1R4,0L1_0R29,1L4_0R5,0R6_0R3,1R5_0R7,1L6_1R28,1L2_0L1,1L8_0L8,1L9, ...
+```
+
+The theorems `PalomarZF187.exact187Claim` and `PalomarZF187.nonhalting_of_consistent` state the same as their ZF191 counterparts below, for this machine, and depend only on `propext`, `Classical.choice`, `Quot.sound`.
+
+### How ZF187 differs from ZF189 ###
+ZF187 keeps the ZF189 Support library and gate unchanged (byte-for-byte). It removes the dedicated blank-entry state: state `0` starts the blank run on reading 0 and serves as a decoder state on reading 1, so the machine has a single halting transition (`161 0 → 0 L 187`). The same reuse of the blank-entry state appears in Elliot Glazer's published PA184 table. A `clear 1` leaf is fused and the decoder/control table is re-synthesized with a synthesizer that no longer keeps several protocol states fixed ([ZF187/synth](ZF187/synth)). The blank-tape startup reaches the source frame after 15,908 steps.
+
+### Checks ###
+- Clean rebuild (1,722 jobs); no `sorry` outside the two statement placeholders in `Challenge.lean`.
+- Both theorems depend only on `propext`, `Classical.choice`, `Quot.sound`.
+- The Challenge and Solution statements have identical dependency closures; an independent nanoda replay checked 25,450 declarations with no errors.
+- Independent Python and C simulators reproduce the startup checkpoints; ZF187 runs for 2×10¹⁰ steps without halting.
+
+Reproduce with `cd ZF187 && lake exe cache get && LEAN_NUM_THREADS=3 bash scripts/check.sh --full`.
 
 ## ZF189 ##
 A deterministic Turing machine with 2 symbols, 189 working states (`0..188`), a separate halt label `189`, and 378 transitions, started in state `0` on a two-sided all-zero tape.
@@ -74,7 +100,7 @@ A clean build is 1,722 jobs (under 8 minutes on a laptop, about 8 GB of disk wit
 - Palomar preflight (including Comparator): pass.
 
 ## Credits ##
-ZF189 and ZF191 are derivatives of [ZF192](https://github.com/jamesyc/BusyBeaver/tree/main/ZF192) by James Chang (MIT License), and of the earlier record machines listed on the [bbchallenge wiki](https://wiki.bbchallenge.org/wiki/Logical_independence). The proof uses a vendored copy of the [Foundation](https://github.com/FormalizedFormalLogic/Foundation) Lean library, which keeps its own licence ([ZF191/Vendor/FOUNDATION_LICENSE](ZF191/Vendor/FOUNDATION_LICENSE)). ZF189's negative-matrix gate formula comes from [Elliot Glazer's research notes](https://github.com/elliotglazer/busy-beaver/blob/ee9604abf55dcbb6b7e3bf4b4cc05a4b0b39e403/research-notes/k215-optimization/research/k-schema.txt). We thank the [Busy Beaver Challenge](https://bbchallenge.org) community.
+ZF187, ZF189 and ZF191 are derivatives of [ZF192](https://github.com/jamesyc/BusyBeaver/tree/main/ZF192) by James Chang (MIT License), and of the earlier record machines listed on the [bbchallenge wiki](https://wiki.bbchallenge.org/wiki/Logical_independence). The proof uses a vendored copy of the [Foundation](https://github.com/FormalizedFormalLogic/Foundation) Lean library, which keeps its own licence ([ZF191/Vendor/FOUNDATION_LICENSE](ZF191/Vendor/FOUNDATION_LICENSE)). The negative-matrix gate formula in ZF189 and ZF187 comes from [Elliot Glazer's research notes](https://github.com/elliotglazer/busy-beaver/blob/ee9604abf55dcbb6b7e3bf4b4cc05a4b0b39e403/research-notes/k215-optimization/research/k-schema.txt), and ZF187's reuse of the blank-entry state follows his [PA184](https://github.com/elliotglazer/busy-beaver/tree/pa184-pra-v3.0) table. We thank the [Busy Beaver Challenge](https://bbchallenge.org) community.
 
 ## License ##
 MIT; see [LICENSE](LICENSE), with the upstream copyright notice retained. The vendored Foundation library is under its own licence.
