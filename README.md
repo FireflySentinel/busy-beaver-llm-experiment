@@ -40,15 +40,12 @@ LEAN_NUM_THREADS=3 bash scripts/check.sh --full
 ```
 A clean build is 1,722 jobs (under 8 minutes on a laptop, about 8 GB of disk with the Mathlib cache).
 
-### Checks carried out so far ###
-- Clean rebuild from an empty build directory and a freshly downloaded Mathlib cache: `Build completed successfully (1722 jobs)`. The only `sorry` warnings are the two statement placeholders in `Challenge.lean`.
-- Axiom audit of both theorems: `[propext, Classical.choice, Quot.sound]`.
-- The full dependency closures of the two theorem types, computed once in an environment importing only the Challenge and once importing only the Solution, are identical (247 constants each, including definition bodies, inductive types, constructors and recursors), and contain no `axiom` or `opaque`.
-- Independent kernel replay: the exported closure was re-checked by the external type checker nanoda (0.4.19) with only the three axioms above permitted: `Checked 25462 declarations with no errors`.
-- The three copies of the machine table in the Lean sources agree with `data/zf191.tm`; all 191 states are reachable from state 0; only two transitions enter the halt label.
-- An independent C simulator reproduces the Lean startup checkpoints (step 7,951 and step 15,902) bit for bit, and runs ZF191 for 2×10¹⁰ steps without halting.
-
-Not yet done: running `lake comparator` in its Linux sandbox. Its two checks (statement/solution agreement and the nanoda replay) were reproduced separately as above.
+### Checks ###
+- Clean rebuild (1,722 jobs); no `sorry` outside the two statement placeholders in `Challenge.lean`.
+- Both theorems depend only on `propext`, `Classical.choice`, `Quot.sound`.
+- The Challenge and Solution statements have identical dependency closures; an independent nanoda replay checked 25,462 declarations with no errors.
+- An independent C simulator reproduces the startup checkpoints and runs ZF191 for 2×10¹⁰ steps without halting.
+- Palomar preflight (including Comparator): pass.
 
 ## Credits ##
 ZF191 is a derivative of [ZF192](https://github.com/jamesyc/BusyBeaver/tree/main/ZF192) by James Chang (MIT License), and of the earlier record machines listed on the [bbchallenge wiki](https://wiki.bbchallenge.org/wiki/Logical_independence). The proof uses a vendored copy of the [Foundation](https://github.com/FormalizedFormalLogic/Foundation) Lean library, which keeps its own licence ([ZF191/Vendor/FOUNDATION_LICENSE](ZF191/Vendor/FOUNDATION_LICENSE)). We thank the [Busy Beaver Challenge](https://bbchallenge.org) community.
