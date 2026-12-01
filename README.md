@@ -1,4 +1,4 @@
-**Disclaimer** *This repository contains work-in-progress, written largely by LLM. Its content has not been satisfactorily vetted. All claims should be understood as tentative, pending verification.* Novel constructions should be attributed to Gemini 4 Neon, under the guidance of the repository owner.
+**Disclaimer** *This repository contains work-in-progress, written largely by LLM. Its content has not been satisfactorily vetted. All claims should be understood as tentative, pending verification.* Novel constructions should be attributed to Gemini 4 Neon.
 
 #### Current project status ####
 - **ZF191** (2026-11-30): a 191-state binary Turing machine whose blank-tape behaviour is independent of ZF, with a complete Lean 4 proof. This lowers the known upper bound to **N_ZF ≤ 191**; the previous record was 192 states ([ZF192](https://github.com/jamesyc/BusyBeaver/tree/main/ZF192), James Chang, 2026-11-21; see the [bbchallenge wiki](https://wiki.bbchallenge.org/wiki/Logical_independence)).
