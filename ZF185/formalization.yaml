@@ -1,0 +1,135 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Conditional ZF-independence of the exact 185-state machine"
+  description: >-
+    A binary 185-state Turing machine with a contextual scanner that, under
+    consistency of first-order ZF, runs forever from the blank tape and has no
+    ZF proof of its nonhalting. Arithmetic Sigma-1 soundness implies
+    unprovability in both directions. The halting sentence expresses the
+    literal machine's behavior in every ZF model. This lowers the known upper
+    bound for ZF-independence of Busy Beaver values from 187 to 185 states.
+  authors: ["FireflySentinel"]
+  license: "MIT"
+  responsible_maintainers: ["FireflySentinel"]
+
+classification:
+  arxiv: ["math.LO", "cs.LO"]
+  msc2020: ["03F30", "03D10"]
+
+sources:
+  - title: "A 185-state binary Turing machine whose blank-tape halting is independent of ZF"
+    type: original-proof
+    relationship: other
+    location: "README.md and ZF185/data/zf185.tm in this repository"
+  - title: "Conditional ZF-independence of a 192-state Turing machine (ZF192)"
+    authors: ["James Chang"]
+    type: formalization
+    id: "https://github.com/jamesyc/BusyBeaver/tree/88c1fdbb/ZF192"
+    relationship: background
+    note: >-
+      ZF185 reuses the ZF192 proof architecture. Vendor/ is byte-for-byte
+      identical to ZF192 and ZF187; Support/ differs from ZF187's in 18 files
+      (fetch rewrite and calibrated start), listed in
+      ZF185/provenance/SUPPORT_CHANGES.md.
+    license: "MIT"
+    author_endorsement: not-contacted
+  - title: "K215 optimization research notes (negative-matrix formula)"
+    authors: ["Elliot Glazer"]
+    type: other
+    id: "https://github.com/elliotglazer/busy-beaver/blob/ee9604abf55dcbb6b7e3bf4b4cc05a4b0b39e403/research-notes/k215-optimization/research/k-schema.txt"
+    relationship: background
+    note: >-
+      The negative-matrix gate formula (nksMinus), inherited from ZF189 and
+      ZF187, comes from these notes. No code or text from this repository is
+      included here.
+    author_endorsement: not-contacted
+  - title: "PA184 (blank-entry state reused as a decoder state)"
+    authors: ["Elliot Glazer"]
+    type: other
+    id: "https://github.com/elliotglazer/busy-beaver/tree/pa184-pra-v3.0"
+    relationship: background
+    note: >-
+      As in ZF187, state 0 starts the blank run on 0 and serves as a decoder
+      state on 1, leaving a single halting transition. No code from this
+      repository is included here.
+    author_endorsement: not-contacted
+
+related_formalizations:
+  - id: "https://github.com/jamesyc/BusyBeaver/tree/88c1fdbb/ZF192"
+    relationship: builds-on
+    note: >-
+      Same statement standard; a different literal table, a permuted register
+      assignment, a rewritten fetch in the register program, a new gate in the
+      Support library and no dedicated blank-entry state.
+  - id: "https://github.com/FireflySentinel/busy-beaver-llm-experiment/tree/13e4190f8a56988f248bc95ecd2fc4a3958e7996/ZF187"
+    relationship: builds-on
+    note: >-
+      Same gate and blank-entry reuse as ZF187; ZF185 rewrites the fetch
+      (one register-program node fewer), changes the register order and starts
+      from a different clean fetch frame.
+
+status:
+  scope: >-
+    The exact literal machine's conditional nonhalting and ZF-independence.
+    As in ZF192, the proof uses standard-tape halting equivalence with the
+    source and an internal implication from source-calculus refutations to
+    physical halting.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: agent
+      models: ["Claude Fable 5.2", "Claude Opus 5.5", "Gemini 4 Neon"]
+      framework: "Claude Code; Antigravity CLI"
+      tool_setup: >-
+        LLM agents searched for the table and adapted and checked the Lean
+        instantiation on a cloud machine.
+      cost:
+        wall_time: "about 1.5 hours after ZF187's cloud searches"
+        spend_usd: "about 12 USD of cloud compute plus subscription"
+        hardware: "local machine and a 96-core cloud VM"
+      prompting_notes: "Asked to keep lowering the ZF-independence upper bound below 187 by any method, with a Lean proof."
+  spend_usd: "about 12 USD of cloud compute plus subscription"
+  notes: >-
+    The construction and its Lean proof were produced by LLM agents. A human
+    set the goal and checked results only through automated tools.
+
+fidelity:
+  divergences: "none known"
+
+review:
+  status: "self-assessed"
+  reviewers: ["none"]
+  notes: >-
+    Independent re-check by a separate AI agent on a fresh cloud machine:
+    clean rebuild with the official Mathlib cache (1,728 jobs); axiom audit;
+    Challenge.lean line-by-line identical to ZF192's apart from the state
+    count; the transition table agrees in four places, all 185 states
+    reachable, one halting transition; lake comparator --paranoid accepted by
+    the Lean paranoid, lean4lean, nanoda, con-leche, con-ron and default
+    kernels; an independent C simulator runs the machine for 2x10^10 steps
+    without halting and reproduces the startup checkpoint. No human
+    mathematical review.
+
+alignment:
+  namespace: "PalomarZF185"
+  statements:
+    - source: "Conditional ZF-independence of blank-tape halting."
+      lean: "PalomarZF185.exact185Claim"
+      module: "ZF185.Solution"
+      status: "proved"
+    - source: "Blank-tape nonhalting under consistency of ZF."
+      lean: "PalomarZF185.nonhalting_of_consistent"
+      module: "ZF185.Solution"
+      status: "proved"
+
+acknowledgements: >-
+  James Chang's ZF192 (MIT) supplies the proof architecture and Support library
+  that ZF189, ZF187 and ZF185 modify; Elliot Glazer's research notes supply the
+  negative-matrix gate formula, and his PA184 table the reuse of the
+  blank-entry state; the vendored Foundation library
+  (FormalizedFormalLogic); the Busy Beaver Challenge community.
