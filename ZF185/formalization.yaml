@@ -109,9 +109,7 @@ review:
     clean rebuild with the official Mathlib cache (1,728 jobs); axiom audit;
     Challenge.lean line-by-line identical to ZF192's apart from the state
     count; the transition table agrees in four places, all 185 states
-    reachable, one halting transition; lake comparator --paranoid accepted by
-    the Lean paranoid, lean4lean, nanoda, con-leche, con-ron and default
-    kernels; an independent C simulator runs the machine for 2x10^10 steps
+    reachable, one halting transition; an independent C simulator runs the machine for 2x10^10 steps
     without halting and reproduces the startup checkpoint. No human
     mathematical review.
 

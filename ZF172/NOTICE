@@ -1,0 +1,6 @@
+ZF172/cryptids_zf172.patch modifies files of google-deepmind/cryptids
+(https://github.com/google-deepmind/cryptids, commit 7089d03), which are
+licensed under the Apache License, Version 2.0. The patch is distributed under
+the same licence. third_party/jamesyc_busybeaver/machine.txt in cryptids is
+derived from James Chang's ZF192 (MIT); the replacement table in the patch and
+ZF172/data/zf172.tm are released under the MIT licence of this repository.

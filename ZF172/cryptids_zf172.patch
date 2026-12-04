@@ -1,0 +1,1416 @@
+--- a/Challenge.lean
++++ b/Challenge.lean
+@@ -405,10 +405,10 @@
+ /-- 22-state Oppermann machine. -/
+ def oppermann22 : Machine 22 2 := Machine.ofRows oppermann22Rows
+ /-- Rows of `zf173`. -/
+-def zf173Rows : List (List (Option (Fin 2 × Dir × Fin 173))) :=
++def zf173Rows : List (List (Option (Fin 2 × Dir × Fin 172))) :=
+   load_machine_rows% "third_party/jamesyc_busybeaver/machine.txt"
+-/-- 173-state ZF candidate. -/
+-def zf173 : Machine 173 2 := Machine.ofRows zf173Rows
++/-- 172-state ZF candidate. -/
++def zf173 : Machine 172 2 := Machine.ofRows zf173Rows
+ end Machines
+ 
+ /-- **Goldbach's Conjecture**: every even integer greater than 2 is the sum of two primes. -/
+@@ -1003,7 +1003,7 @@
+ namespace Zf173
+ /-- 380-state ZF consistency reference machine (`zf_380`). -/
+ abbrev reference : BundledMachine 2 := Machines.zf380.bundle
+-/-- 173-state ZF consistency candidate machine (`zf_173`). -/
++/-- 172-state ZF consistency candidate machine (`zf_173`). -/
+ abbrev candidate : BundledMachine 2 := Machines.zf173.bundle
+ theorem candidate_fewer_states : candidate.states < reference.states := by sorry
+ theorem candidate_equivalent : Halts candidate ↔ Halts reference := by sorry
+--- a/Cryptids/Machines.lean
++++ b/Cryptids/Machines.lean
+@@ -373,10 +373,10 @@
+ /-- 22-state Oppermann machine. -/
+ def oppermann22 : Machine 22 2 := Machine.ofRows oppermann22Rows
+ /-- Rows of `zf173`. -/
+-def zf173Rows : List (List (Option (Fin 2 × Dir × Fin 173))) :=
++def zf173Rows : List (List (Option (Fin 2 × Dir × Fin 172))) :=
+   load_machine_rows% "third_party/jamesyc_busybeaver/machine.txt"
+-/-- 173-state ZF candidate. -/
+-def zf173 : Machine 173 2 := Machine.ofRows zf173Rows
++/-- 172-state ZF candidate. -/
++def zf173 : Machine 172 2 := Machine.ofRows zf173Rows
+ end Machines
+ 
+ attribute [-simp] Nat.add_eq_right Order.add_one_le_iff Order.lt_add_one_iff
+--- a/Cryptids/Semantics/PA/Zf173/CEnumSoundnessBase.lean
++++ b/Cryptids/Semantics/PA/Zf173/CEnumSoundnessBase.lean
+@@ -880,10 +880,10 @@
+   classical
+   rcases hinv with ⟨ht, hh, hw⟩
+   have key := cStoreProofInv_stepPl hPA ht hh hw
+-    (if st.pl = zeroA A then st.np else subA A st.pl (ofNatA A 1))
++    (if st.pl = zeroA A then pairC A (zeroA A) st.np else subA A st.pl (ofNatA A 1))
+   unfold cEnumStepA
+   dsimp only
+-  cases hc : cStepPlA A (if st.pl = zeroA A then st.np else subA A st.pl (ofNatA A 1)) st.mem with
++  cases hc : cStepPlA A (if st.pl = zeroA A then pairC A (zeroA A) st.np else subA A st.pl (ofNatA A 1)) st.mem with
+   | none => rw [hc] at key; exact key
+   | some res =>
+     rcases res with ⟨pl', m'⟩
+@@ -897,7 +897,7 @@
+   unfold cEnumStepA at h
+   dsimp only at h
+   cases hstep :
+-    cStepPlA A (if st.pl = zeroA A then st.np else subA A st.pl (ofNatA A 1)) st.mem with
++    cStepPlA A (if st.pl = zeroA A then pairC A (zeroA A) st.np else subA A st.pl (ofNatA A 1)) st.mem with
+   | none => simp [hstep] at h
+   | some res =>
+     rcases res with ⟨pl', mem'⟩
+--- a/Cryptids/Semantics/Zf173/CGB2Core.lean
++++ b/Cryptids/Semantics/Zf173/CGB2Core.lean
+@@ -10,7 +10,7 @@
+ # Constructive `C_NEQ + G_B2` Hilbert Core & `ND` Compiler (`Cryptids.Semantics.Zf173.CGB2Core`)
+ 
+ Pure `Init`-only + `FOLCore` (no `Mathlib`, `Classical.choice`, or `sorry`;
+-`permitted_axioms ⊆ ["propext", "Quot.sound"]`) formalization of the `173`-state
++`permitted_axioms ⊆ ["propext", "Quot.sound"]`) formalization of the `172`-state
+ `C_NEQ + G_B2` calculus and its constructive Natural Deduction compiler.
+ 
+ Gödel coding (`MUL4P4`, all compound codes `≥ 4`, codes `0, 1, 2, 3` are atoms):
+--- a/Cryptids/Zf173.lean
++++ b/Cryptids/Zf173.lean
+@@ -8,13 +8,13 @@
+ public import Cryptids.Semantics.Zf393
+ 
+ /-!
+-# 173-State ZF Consistency Machine (`Cryptids.Zf173`)
++# 172-State ZF Consistency Machine (`Cryptids.Zf173`)
+ 
+ Main entry point for `zf_173` (`ConjectureMachines.Machines.zf173`), combining
+ [`Cryptids.Zf173.Equiv`](./Zf173/Equiv.lean) and
+ [`Cryptids.Semantics.Zf393`](./Semantics/Zf393.lean)
+ to establish all four [`Challenge.lean`](../Challenge.lean) targets:
+-1. `candidate_fewer_states : candidate.states < reference.states` (`173 < 380`, zero axioms `[]`).
++1. `candidate_fewer_states : candidate.states < reference.states` (`172 < 380`, zero axioms `[]`).
+ 2. `Semantics.halts_candidate_iff_zfInconsistent : Halts candidate ↔ ZFInconsistent`
+    (constructive: `[propext, Quot.sound]`, zero `Classical.choice`, from `Equiv.lean`).
+ 3. `Semantics.not_halts_candidate : ¬ Halts candidate` (via `not_zfInconsistent`, from
+@@ -31,7 +31,7 @@
+ 
+ open ConjectureMachines
+ 
+-/-- `zf_173` has `173 < 380` states (`[]`, zero axioms). -/
++/-- `zf_173` has `172 < 380` states (`[]`, zero axioms). -/
+ theorem candidate_fewer_states : candidate.states < reference.states := by
+   decide
+ 
+--- a/Cryptids/Zf173/Bridge.lean
++++ b/Cryptids/Zf173/Bridge.lean
+@@ -10,8 +10,8 @@
+ /-!
+ # Zero-Axiom State Comparison & Constructive TM Bridge (`Cryptids.Zf173.Bridge`)
+ 
+-1. Proves `ConjectureMachines.Zf173.candidate_fewer_states_bridge` (`173 < 380`) and
+-   `ConjectureMachines.Zf173.candidate_fewer_states_192_bridge` (`173 < 192`) with **zero axioms
++1. Proves `ConjectureMachines.Zf173.candidate_fewer_states_bridge` (`172 < 380`) and
++   `ConjectureMachines.Zf173.candidate_fewer_states_192_bridge` (`172 < 192`) with **zero axioms
+    (`[]`)**.
+ 2. Proves constructively (`["propext", "Quot.sound"]`, zero `Classical.choice`) that
+    `ConjectureMachines.BundledMachine.Halts ConjectureMachines.Zf173.candidate` is equivalent to
+@@ -30,7 +30,7 @@
+ /-- 380-state ZF consistency reference machine (`zf_380`, `google-deepmind/cryptids`). -/
+ abbrev reference : BundledMachine 2 := Machines.zf380.bundle
+ 
+-/-- 173-state ZF consistency candidate machine (`zf_173`). -/
++/-- 172-state ZF consistency candidate machine (`zf_173`). -/
+ abbrev candidate : BundledMachine 2 := Machines.zf173.bundle
+ 
+ theorem candidate_fewer_states_bridge : candidate.states < reference.states := by
+@@ -84,7 +84,7 @@
+   | .left => .L
+   | .right => .R
+ 
+-def checkTransEq (q : Fin 173) (s : Fin 2) : Bool :=
++def checkTransEq (q : Fin 172) (s : Fin 2) : Bool :=
+   let t := ZfcIndependentTm.recordMachine.trans q (fin2ToBool s)
+   match ConjectureMachines.Machines.zf173.transition q s with
+   | none => t.next.isNone
+@@ -92,12 +92,12 @@
+     (t.write == fin2ToBool w) && (t.dir == turingToDir d) && (t.next == some q')
+ 
+ def checkAllTransEq : Bool :=
+-  (List.finRange 173).all fun q => checkTransEq q ⟨0, by decide⟩ && checkTransEq q ⟨1, by decide⟩
++  (List.finRange 172).all fun q => checkTransEq q ⟨0, by decide⟩ && checkTransEq q ⟨1, by decide⟩
+ 
+ theorem zf173_trans_eq_all : checkAllTransEq = true := by
+   decide +kernel
+ 
+-theorem zf173_trans_eq (q : Fin 173) (s : Fin 2) : checkTransEq q s = true := by
++theorem zf173_trans_eq (q : Fin 172) (s : Fin 2) : checkTransEq q s = true := by
+   have hall := List.all_eq_true.mp zf173_trans_eq_all q (List.mem_finRange q)
+   simp only [Bool.and_eq_true] at hall
+   rcases s with ⟨v, hv⟩
+@@ -205,16 +205,16 @@
+           simp only [h3, hnlt, ↓reduceIte, hidx]
+           simpa using listBlank_cons_getD w T.left ((pos - i - 1).toNat + 1)
+ 
+-private def CfgRep (c : ConjectureMachines.Cfg 173 2) (cfg : ZfcIndependentTm.Config 173) : Prop :=
++private def CfgRep (c : ConjectureMachines.Cfg 172 2) (cfg : ZfcIndependentTm.Config 172) : Prop :=
+   ∃ pos : ℤ, cfg = { state := some c.state, head := pos, tape := (tapeToZipper c.tape).toTape pos }
+ 
+ theorem halts_candidate_iff_recordMachine_halts :
+     Halts candidate ↔ ZfcIndependentTm.recordMachine.Halts := by
+-  have hinit : CfgRep (ConjectureMachines.init : ConjectureMachines.Cfg 173 2)
+-      (ZfcIndependentTm.Config.init : ZfcIndependentTm.Config 173) := by
++  have hinit : CfgRep (ConjectureMachines.init : ConjectureMachines.Cfg 172 2)
++      (ZfcIndependentTm.Config.init : ZfcIndependentTm.Config 172) := by
+     refine ⟨0, ?_⟩
+     change ({ state := some ⟨0, by decide⟩, head := 0, tape := ZfcIndependentTm.Tape.blank } :
+-        ZfcIndependentTm.Config 173) =
++        ZfcIndependentTm.Config 172) =
+       { state := some 0, head := 0,
+         tape := (tapeToZipper (ConjectureMachines.Tape.mk₁ [])).toTape 0 }
+     have ht : (tapeToZipper (ConjectureMachines.Tape.mk₁ [])).toTape 0 =
+--- a/Cryptids/Zf173/CGB2Calc.lean
++++ b/Cryptids/Zf173/CGB2Calc.lean
+@@ -276,7 +276,7 @@
+ 
+ def cEnumStep (st : CStore) : Option CStore :=
+   let np' := if st.pl = 0 then st.np + 1 else st.np
+-  let code := if st.pl = 0 then st.np else st.pl - 1
++  let code := if st.pl = 0 then cPair 0 st.np else st.pl - 1
+   match cStepPl code st.mem with
+   | none => none
+   | some (pl', mem') => some ⟨np', pl', mem'⟩
+@@ -428,14 +428,14 @@
+       intro hvalid
+       unfold cEnumStep at hnone
+       dsimp only at hnone
+-      cases hc : cStepPl (if s.pl = 0 then s.np else s.pl - 1) s.mem with
++      cases hc : cStepPl (if s.pl = 0 then cPair 0 s.np else s.pl - 1) s.mem with
+       | none => exact cStepPl_halt_inconsistent hvalid hc
+       | some res => rcases res with ⟨pl', mem'⟩; rw [hc] at hnone; cases hnone
+     | @step s s' hstep _ ih =>
+       intro hvalid
+       unfold cEnumStep at hstep
+       dsimp only at hstep
+-      cases hc : cStepPl (if s.pl = 0 then s.np else s.pl - 1) s.mem with
++      cases hc : cStepPl (if s.pl = 0 then cPair 0 s.np else s.pl - 1) s.mem with
+       | none => rw [hc] at hstep; cases hstep
+       | some res =>
+         rcases res with ⟨pl', mem'⟩
+@@ -881,7 +881,7 @@
+           unfold cEnumStep at hst
+           dsimp only at hst
+           simp only [↓reduceIte] at hst
+-          cases hc : cStepPl (2 + d) m₀ with
++          cases hc : cStepPl (cPair 0 (2 + d)) m₀ with
+           | none => rw [hc] at hst; cases hst
+           | some res =>
+             rcases res with ⟨pl1, mem'⟩
+@@ -912,36 +912,49 @@
+     change 2 ≤ tri (2 + cPair 0 (cPair 1 (cEncodeWordAt 0 w_reset))) +
+       cPair 0 (cPair 1 (cEncodeWordAt 0 w_reset))
+     omega
+-  rcases cEnum_reaches_or_halts N hN_ge with hhalt | ⟨m₀, hto⟩
++  rcases cEnum_reaches_or_halts (N + 1) (by omega) with hhalt | ⟨m₀', hto⟩
+   · exact hhalt
+   · apply hto
+-    let m_ax : CMem :=
+-      ⟨if 0 ≠ m₀.d + 1 ∧ 0 ≠ m₀.h + 0 then cAxG 0 (m₀.d + 1) (m₀.h + 0) else 0,
+-        cPair (cAxA16 0 (m₀.d + 1) (m₀.h + 0))
+-          (cPair (cAxA5' 0 (m₀.d + 1) (m₀.h + 0))
+-            (cPair (cAxA2 (m₀.d + 1) (m₀.h + 0))
+-              (cPair (cAxA7 0 (m₀.d + 1) (m₀.h + 0) m₀.d)
+-                (cPair (cQ m₀.d m₀.h) (cPair m₀.t m₀.w))))),
+-        0, 0⟩
+-    have hstep0 : cEnumStep ⟨N, 0, m₀⟩ = some ⟨N + 1, cEncodeWordAt 0 w_reset, m_ax⟩ := by
+-      have hne : (0 : ℕ) ≠ m₀.d + 1 := by omega
++    -- Fresh fetch of candidate `N + 1`: one `shift`, then residual pointer `N + 1` (code `N`).
++    cases hsh : cStepCmd .shift m₀' with
++    | none =>
++      refine ZfcIndependentTm.TM.Terminates.halt ?_
+       unfold cEnumStep cStepPl
+-      simp only [↓reduceIte, N, cDecodeStep_wrapCmd, cStepCmd, hne]; rfl
+-    refine ZfcIndependentTm.TM.Terminates.step hstep0 ?_
+-    refine terminates_of_cRunCmds_none w_reset (N + 1) m_ax ?_
+-    rcases hrun_proof (cPair m₀.t m₀.w) with ⟨W', h', _, hpr⟩
+-    have hhalt_end : cRunCmds [.shift, .shift] ⟨0, cPair 1 W', 0, 0⟩ = none := by
+-      simp [cRunCmds, cStepCmd]
+-    have hmain_none : cRunCmds w_main ⟨0, cPair m₀.t m₀.w, 0, 0⟩ = none := by
+-      have h1 : TailOk (wproof ++ cWordPA) ⟨0, cPair m₀.t m₀.w, 0, 0⟩ ⟨0, cPair 1 W', 0, 0⟩ :=
+-        tailOk_trans hpr (cWordPA_ok 1 W' 0 h')
+-      exact tailOk_none_of_append h1 hhalt_end
+-    have hpre_ok : TailOk [.shift, .shift, .shift, .shift, .shift, .mp 0] m_ax
+-        ⟨0, cPair m₀.t m₀.w, 0, 0⟩ := by
+-      refine tailOk_shift_step (tailOk_shift_step (tailOk_shift_step
+-        (tailOk_shift_step (tailOk_shift_step ?_))))
+-      exact tailOk_cons_some (by simp [cStepCmd, cQ_ne_cI]) (tailOk_nil _)
+-    exact tailOk_none_of_append hpre_ok hmain_none
++      simp [cDecodeStep, hsh]
++    | some m₀ =>
++      have hfresh : cEnumStep ⟨N + 1, 0, m₀'⟩ = some ⟨N + 1 + 1, N + 1, m₀⟩ := by
++        unfold cEnumStep cStepPl
++        simp [cDecodeStep, hsh]
++      refine ZfcIndependentTm.TM.Terminates.step hfresh ?_
++      let m_ax : CMem :=
++        ⟨if 0 ≠ m₀.d + 1 ∧ 0 ≠ m₀.h + 0 then cAxG 0 (m₀.d + 1) (m₀.h + 0) else 0,
++          cPair (cAxA16 0 (m₀.d + 1) (m₀.h + 0))
++            (cPair (cAxA5' 0 (m₀.d + 1) (m₀.h + 0))
++              (cPair (cAxA2 (m₀.d + 1) (m₀.h + 0))
++                (cPair (cAxA7 0 (m₀.d + 1) (m₀.h + 0) m₀.d)
++                  (cPair (cQ m₀.d m₀.h) (cPair m₀.t m₀.w))))),
++          0, 0⟩
++      have hstep0 : cEnumStep ⟨N + 1 + 1, N + 1, m₀⟩ =
++          some ⟨N + 1 + 1, cEncodeWordAt 0 w_reset, m_ax⟩ := by
++        have hne : (0 : ℕ) ≠ m₀.d + 1 := by omega
++        have hpl : N + 1 ≠ 0 := by omega
++        unfold cEnumStep cStepPl
++        simp only [hpl, ↓reduceIte, Nat.add_sub_cancel, N, cDecodeStep_wrapCmd, cStepCmd, hne]; rfl
++      refine ZfcIndependentTm.TM.Terminates.step hstep0 ?_
++      refine terminates_of_cRunCmds_none w_reset (N + 1 + 1) m_ax ?_
++      rcases hrun_proof (cPair m₀.t m₀.w) with ⟨W', h', _, hpr⟩
++      have hhalt_end : cRunCmds [.shift, .shift] ⟨0, cPair 1 W', 0, 0⟩ = none := by
++        simp [cRunCmds, cStepCmd]
++      have hmain_none : cRunCmds w_main ⟨0, cPair m₀.t m₀.w, 0, 0⟩ = none := by
++        have h1 : TailOk (wproof ++ cWordPA) ⟨0, cPair m₀.t m₀.w, 0, 0⟩ ⟨0, cPair 1 W', 0, 0⟩ :=
++          tailOk_trans hpr (cWordPA_ok 1 W' 0 h')
++        exact tailOk_none_of_append h1 hhalt_end
++      have hpre_ok : TailOk [.shift, .shift, .shift, .shift, .shift, .mp 0] m_ax
++          ⟨0, cPair m₀.t m₀.w, 0, 0⟩ := by
++        refine tailOk_shift_step (tailOk_shift_step (tailOk_shift_step
++          (tailOk_shift_step (tailOk_shift_step ?_))))
++        exact tailOk_cons_some (by simp [cStepCmd, cQ_ne_cI]) (tailOk_nil _)
++      exact tailOk_none_of_append hpre_ok hmain_none
+ 
+ theorem cEnumHalts_iff_cGB2Inconsistent : CEnumHalts ↔ CGB2Inconsistent :=
+   ⟨cGB2Inconsistent_of_cEnumHalts, cEnumHalts_of_cGB2Inconsistent⟩
+--- a/Cryptids/Zf173/ConstructiveEnum.lean
++++ b/Cryptids/Zf173/ConstructiveEnum.lean
+@@ -667,6 +667,15 @@
+     (dagLocate_subTree_node recordTree l r n pref 0 k₀.val hsub hloc).1 tgt
+   simpa [dagExitTarget, dagCutPath_append_false_one] using htgt
+ 
++private theorem subExecNat_nodeLeftBrkSucc {n d : ℕ} {l r : DAGTree recordNumRegs}
++    {regs₀ regs₁ : Fin recordNumRegs → ℕ} (hl : SubExecNat l regs₀ (.brk (d + 2)) regs₁) :
++    SubExecNat (.node n l r) regs₀ (.brk (d + 1)) regs₁ := by
++  intro pref k₀ hsub hloc tgt htgt
++  apply hl (pref ++ [false]) k₀
++    (dagSubTree_append_node recordTree l r n pref hsub).1
++    (dagLocate_subTree_node recordTree l r n pref 0 k₀.val hsub hloc).1 tgt
++  simpa [dagExitTarget, dagCutPath_append_false_succ] using htgt
++
+ private theorem subExecNat_nodeLeftCont {n d : ℕ} {l r : DAGTree recordNumRegs}
+     {regs₀ regs₁ : Fin recordNumRegs → ℕ} (hd : 0 < d)
+     (hl : SubExecNat l regs₀ (.cont d) regs₁) :
+@@ -1188,25 +1197,25 @@
+       (subExecNat_nodeLeftBrk1 ((dagNd_11_runs np t w a d h s1 0 pl).2 hne))
+       (dagNd_29_runs np t w a d pl)
+ 
+-private theorem dagNd_36_runs (t w a d h s2 : ℕ) (np s1 pl : ℕ) :
++private theorem dagNd_36_runs (t w a d h pl : ℕ) (np s1 s2 : ℕ) :
+     SubExecNat dagNd_36 (mkRegsNat np t w a d h s1 s2 pl) .norm
+-      (mkRegsNat 0 t w a d h (s1 + np) s2 (pl + np)) := by
+-  induction np generalizing s1 pl with
++      (mkRegsNat 0 t w a d h (s1 + np) (s2 + np) pl) := by
++  induction np generalizing s1 s2 with
+   | zero =>
+     simp only [Nat.add_zero]; exact subExecNat_nodeLeftBrk1 (subExecNat_decZero ⟨0, by decide⟩ rfl)
+   | succ m ih =>
+     have hdec : SubExecNat dagNd_33 (mkRegsNat (m + 1) t w a d h s1 s2 pl) .norm
+         (mkRegsNat m t w a d h s1 s2 pl) :=
+       subExecNat_decSucc_eq rfl (updateReg_mkRegsNat_0 _ _ _ _ _ _ _ _ _ _)
+-    have hinc8 : SubExecNat dagNd_34 (mkRegsNat m t w a d h s1 s2 pl) .norm
+-        (mkRegsNat m t w a d h s1 s2 (pl + 1)) :=
+-      subExecNat_inc_eq (updateReg_mkRegsNat_8 _ _ _ _ _ _ _ _ _ _)
+-    have hinc6 : SubExecNat dagNd_21 (mkRegsNat m t w a d h s1 s2 (pl + 1)) (.cont 2)
+-        (mkRegsNat m t w a d h (s1 + 1) s2 (pl + 1)) :=
++    have hinc7 : SubExecNat dagNd_34 (mkRegsNat m t w a d h s1 s2 pl) .norm
++        (mkRegsNat m t w a d h s1 (s2 + 1) pl) :=
++      subExecNat_inc_eq (updateReg_mkRegsNat_7 _ _ _ _ _ _ _ _ _ _)
++    have hinc6 : SubExecNat dagNd_21 (mkRegsNat m t w a d h s1 (s2 + 1) pl) (.cont 2)
++        (mkRegsNat m t w a d h (s1 + 1) (s2 + 1) pl) :=
+       subExecNat_incContinue_eq (d := 2) (updateReg_mkRegsNat_6 _ _ _ _ _ _ _ _ _ _)
+-    have ih' := ih (s1 + 1) (pl + 1)
+-    rw [show s1 + 1 + m = s1 + (m + 1) by omega, show pl + 1 + m = pl + (m + 1) by omega] at ih'
+-    exact subExecNat_nodeSeqContLoop hdec (subExecNat_nodeSeqContEsc hinc8 hinc6) ih'
++    have ih' := ih (s1 + 1) (s2 + 1)
++    rw [show s1 + 1 + m = s1 + (m + 1) by omega, show s2 + 1 + m = s2 + (m + 1) by omega] at ih'
++    exact subExecNat_nodeSeqContLoop hdec (subExecNat_nodeSeqContEsc hinc7 hinc6) ih'
+ 
+ private theorem dagNd_39_runs (t w a d h s2 pl : ℕ) (s1 np : ℕ) :
+     SubExecNat dagNd_39 (mkRegsNat np t w a d h s1 s2 pl) (.contBrk 1)
+@@ -1231,8 +1240,8 @@
+ 
+ private theorem dagNd_41_runs (np t w a d h pl : ℕ) :
+     SubExecNat dagNd_41 (mkRegsNat np t w a d h 0 0 pl) .norm
+-      (mkRegsNat (if pl = 0 then np + 1 else np) t w a d h 0 0 (if pl = 0 then np else pl - 1)) :=
+-        by
++      (mkRegsNat (if pl = 0 then np + 1 else np) t w a d h 0 (if pl = 0 then np else 0)
++        (if pl = 0 then 0 else pl - 1)) := by
+   cases pl with
+   | zero =>
+     simp only [↓reduceIte]
+@@ -1240,15 +1249,23 @@
+         (mkRegsNat np t w a d h 0 0 0) :=
+       subExecNat_nodeLeftBrk1 (subExecNat_decZero ⟨8, by decide⟩ rfl)
+     have h36 := dagNd_36_runs t w a d h 0 np 0 0
+-    have h39 := dagNd_39_runs t w a d h 0 np np 0
+-    simp only [Nat.zero_add] at h36 h39
+-    exact subExecNat_nodeSeqNorm h32 (subExecNat_nodeSeqContBrk1 h36 h39)
++    simp only [Nat.zero_add] at h36
++    have h40 : SubExecNat dagNd_40 (mkRegsNat np t w a d h 0 0 0) .norm
++        (mkRegsNat 0 t w a d h np np 0) := subExecNat_nodeSeqNorm h32 h36
++    have h39 := dagNd_39_runs t w a d h np 0 np 0
++    simp only [Nat.zero_add] at h39
++    exact subExecNat_nodeSeqContBrk1 h40 h39
+   | succ p =>
+     simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte, Nat.add_sub_cancel]
+     have hdec : SubExecNat dagNd_31 (mkRegsNat np t w a d h 0 0 (p + 1)) .norm
+         (mkRegsNat np t w a d h 0 0 p) :=
+       subExecNat_decSucc_eq rfl (updateReg_mkRegsNat_8 _ _ _ _ _ _ _ _ _ _)
+-    exact subExecNat_nodeLeftBrk1 (subExecNat_nodeSeqBrk (by decide) hdec (subExecNat_breakTo 1 _))
++    have h32 : SubExecNat dagNd_32 (mkRegsNat np t w a d h 0 0 (p + 1)) (.brk 2)
++        (mkRegsNat np t w a d h 0 0 p) :=
++      subExecNat_nodeSeqBrk (by decide) hdec (subExecNat_breakTo 2 _)
++    have h40 : SubExecNat dagNd_40 (mkRegsNat np t w a d h 0 0 (p + 1)) (.brk 1)
++        (mkRegsNat np t w a d h 0 0 p) := subExecNat_nodeLeftBrkSucc (d := 0) h32
++    exact subExecNat_nodeLeftBrk1 h40
+ 
+ private theorem dagNd_42_le (np t w a d h : ℕ) :
+     ∀ k c s2 : ℕ, k ≤ c →
+@@ -1364,16 +1381,35 @@
+     exact subExecNat_nodeSeqContLoop hdec hinc ih'
+ 
+ private theorem dagNd_49_runs (np t w d h pl : ℕ) :
+-    let code := if pl = 0 then np else pl - 1
++    let code := if pl = 0 then cPair 0 np else pl - 1
+     let np' := if pl = 0 then np + 1 else np
+     SubExecNat dagNd_49 (mkRegsNat np t w 0 d h 0 0 pl) .norm
+       (mkRegsNat np' t w (cFst code) d h 0 0 (cSnd code)) := by
+-  intro code np'
+-  have h41 := dagNd_41_runs np t w 0 d h pl
+-  have h45 := dagNd_45_runs np' t w 0 d h code
+-  have h47 := dagNd_47_runs np' t w d h 0 (cSnd code) 0 (cFst code)
+-  rw [Nat.zero_add] at h47
+-  exact subExecNat_nodeSeqNorm h41 (subExecNat_nodeSeqNorm h45 h47)
++  cases pl with
++  | zero =>
++    intro code np'
++    have h41 := dagNd_41_runs np t w 0 d h 0
++    simp only [code, np', ↓reduceIte, cFst_cPair, cSnd_cPair]
++    simp only [↓reduceIte] at h41
++    have h42 := dagNd_42_le (np + 1) t w 0 d h 0 0 np (Nat.le_refl 0)
++    simp only [Nat.sub_zero, Nat.add_zero] at h42
++    have h44 := dagNd_44_runs (np + 1) t w 0 d h 0 0 np
++    rw [Nat.zero_add] at h44
++    have h45 : SubExecNat dagNd_45 (mkRegsNat (np + 1) t w 0 d h 0 np 0) .norm
++        (mkRegsNat (np + 1) t w 0 d h 0 0 np) := subExecNat_nodeSeqNorm h42 h44
++    have h47 := dagNd_47_runs (np + 1) t w d h 0 np 0 0
++    rw [Nat.add_zero] at h47
++    exact subExecNat_nodeSeqNorm h41 (subExecNat_nodeSeqNorm h45 h47)
++  | succ p =>
++    intro code np'
++    have h41 := dagNd_41_runs np t w 0 d h (p + 1)
++    simp only [code, np', Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte,
++      Nat.add_sub_cancel]
++    simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte, Nat.add_sub_cancel] at h41
++    have h45 := dagNd_45_runs np t w 0 d h p
++    have h47 := dagNd_47_runs np t w d h 0 (cSnd p) 0 (cFst p)
++    rw [Nat.zero_add] at h47
++    exact subExecNat_nodeSeqNorm h41 (subExecNat_nodeSeqNorm h45 h47)
+ 
+ private theorem dagNd_51_runs (np t a d h s2 pl : ℕ) (w s1 : ℕ) :
+     SubExecNat dagNd_51 (mkRegsNat np t w a d h s1 s2 pl) .norm
+@@ -2370,7 +2406,7 @@
+   rw [ite_eq_right h0, ite_eq_right h1, h, hs]
+ 
+ private theorem cEnumStep_of_dec_nonAx (st : CStore) (cmd : CCmd) (rest : ℕ)
+-    (hdec : cDecodeStep (if st.pl = 0 then st.np else st.pl - 1) = (cmd, rest))
++    (hdec : cDecodeStep (if st.pl = 0 then cPair 0 st.np else st.pl - 1) = (cmd, rest))
+     (hnax : ∀ a x y, cmd ≠ .ax a x y) :
+     cEnumStep st = Option.map (fun mem' =>
+       (⟨if st.pl = 0 then st.np + 1 else st.np, rest, mem'⟩ : CStore)) (cStepCmd cmd st.mem) := by
+@@ -2383,7 +2419,7 @@
+   | mp x => dsimp only; cases cStepCmd (.mp x) st.mem <;> rfl
+ 
+ private theorem cEnumStep_of_dec_ax (st : CStore) (a x y rest : ℕ)
+-    (hdec : cDecodeStep (if st.pl = 0 then st.np else st.pl - 1) = (.ax a x y, rest)) :
++    (hdec : cDecodeStep (if st.pl = 0 then cPair 0 st.np else st.pl - 1) = (.ax a x y, rest)) :
+     let mem' := (cStepCmd (.ax a x y) st.mem).getD ⟨0, 0, 0, 0⟩
+     cEnumStep st = some (if a = st.mem.d + x then
+         ⟨if st.pl = 0 then st.np + 1 else st.np, cSnd rest, ⟨0, mem'.w, cFst rest, 0⟩⟩
+@@ -2433,7 +2469,7 @@
+   have hloc_36 : recordTree.locate [true, true] 0 = some 2625 := rfl
+   have htgt_36_cont : dagExitTarget recordTree [true, true] (.cont 2) =
+       some ⟨0, by decide⟩ := by decide +kernel
+-  set code := if st.pl = 0 then st.np else st.pl - 1
++  set code := if st.pl = 0 then cPair 0 st.np else st.pl - 1
+   set np' := if st.pl = 0 then st.np + 1 else st.np
+   have hr50 := dagNd_49_runs st.np st.mem.t st.mem.w st.mem.d st.mem.h st.pl
+     [true, false, false] ⟨21, by decide⟩ hsub_50 hloc_50 ⟨38, by decide⟩ htgt_50
+@@ -2691,7 +2727,7 @@
+   exact hcast.symm.trans (rmHalts_tree_iff_terminates cInitStore)
+ 
+ /-- Main constructive enumerator equivalence (`["propext", "Quot.sound"]`, no `Classical.choice`):
+-the 173-state `zf_173` candidate machine (`third_party/jamesyc_busybeaver/machine.txt`) halts on the
++the 172-state `zf_173` candidate machine (`third_party/jamesyc_busybeaver/machine.txt`) halts on the
+ all-blank tape
+ iff `C_NEQ + G_B2` is inconsistent (`CGB2Inconsistent`). -/
+ theorem halts_candidate_iff_cGB2Inconsistent :
+--- a/Cryptids/Zf173/Core/Bootloader.lean
++++ b/Cryptids/Zf173/Core/Bootloader.lean
+@@ -1471,10 +1471,9 @@
+ end FastBoot
+ 
+ -- BEGIN GENERATED RECORD BOOT
+-
+ /-! ## 5. Concrete Boot of `recordMachine`
+ 
+-Pure-kernel `zstepsFast` trace: `7334` raw TM steps = `5534` accelerated
++Pure-kernel `zstepsFast` trace: `7380` raw TM steps = `5580` accelerated
+ macro-steps, checked in `6` chunks of at most `1000` macro-steps by
+ `decide +kernel` (zero `native_decide`). -/
+ 
+@@ -1482,48 +1481,49 @@
+ 
+ /-- Exact zipper configuration reached by `recordMachine` from the all-`false` tape. -/
+ def recordBootedZConfig : ZConfig recordNumStates :=
+-  ⟨some ⟨106, by decide⟩, (-8 : ℤ), ⟨[false, true, true, false, true, true, true, true, true, true,
+-    true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+-    true, true, true, true, true, true, true, true, true, true, true, true, true, false, false,
+-    true, true, true, true, false, true, true, true, true, true, true, true, false, true, true,
+-    true, false, true, false, true, false, true, false, true, false, true, false, true, false],
++  ⟨some ⟨106, by decide⟩, (-8 : ℤ), ⟨[false, true, true, false, true, true, true, true, true, true, true, true, true, true, true,
++    true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
++    true, true, true, true, true, true, true, true, true, false, false, true, true, true, true,
++    false, true, true, true, true, true, true, true, false, true, true, true, false, true,
++    false, true, false, true, false, true, false, true, false, true, false],
+     true, [false, true, true, true, true, true, true, false]⟩⟩
+ 
+ private def bootCkpt_0 : ZConfig recordNumStates :=
+-  ⟨some ⟨162, by decide⟩, (-27 : ℤ), ⟨[true, false, true, true, true, true, false, true, false,
+-    true, false, true, false, true, false, true], true, [true, true, false, false, true, true, true,
++  ⟨some ⟨159, by decide⟩, (-34 : ℤ), ⟨[true, false, true, false, true, false, true, false, true],
++    false, [true, true, true, true, false, true, true, true, true, false, false, true, true, true,
+     false, false, true, true, true, false, true, false, false, false, true, false, false, true,
+     true, true, true, true, true, false]⟩⟩
+ 
+ private def bootCkpt_1 : ZConfig recordNumStates :=
+-  ⟨some ⟨8, by decide⟩, (-51 : ℤ), ⟨[true, false, true], false, [true, false, true, false, true,
+-    false, true, false, true, true, true, true, true, true, false, true, true, true, true, true,
+-    false, false, true, true, true, true, true, true, true, true, true, true, true, false, true,
+-    true, true, true, false, false, false, true, false, false, true, true, true, true, true, true,
+-    false]⟩⟩
++  ⟨some ⟨103, by decide⟩, (-11 : ℤ), ⟨[false, true, false, false, true, false, true, true, true, true, true, true, true, true,
++    true, true, true, false, false, true, true, true, true, true, false, true, true, true,
++    true, true, true, false, true, false, true, false, true, false, true, false, true, false,
++    true],
++    false, [false, true, false, false, true, true, true, true, true, true, false]⟩⟩
+ 
+ private def bootCkpt_2 : ZConfig recordNumStates :=
+-  ⟨some ⟨3, by decide⟩, (-42 : ℤ), ⟨[true, true, true, true, true, true, true, false, true, true,
+-    false, true, false, true, false, true, false, true, false, true, true, false, true], true,
+-    [false, true, true, true, true, true, false, false, true, true, true, true, true, true, true,
+-    true, true, true, true, true, true, true, true, true, true, true, false, false, true, false,
+-    false, false, true, false, false, true, true, true, true, true, true, false]⟩⟩
++  ⟨some ⟨3, by decide⟩, (-50 : ℤ), ⟨[true, true, false, true, false, true, false, true, false, true, false, true, true, false,
++    true],
++    true, [false, true, true, true, true, true, true, true, false, true, true, true, true, true,
++    false, false, true, true, true, true, true, true, true, true, true, true, true, true, true,
++    true, true, true, true, true, false, false, true, false, false, false, true, false, false,
++    true, true, true, true, true, true, false]⟩⟩
+ 
+ private def bootCkpt_3 : ZConfig recordNumStates :=
+-  ⟨some ⟨4, by decide⟩, (-60 : ℤ), ⟨[false, false, true, false, true, false, true, false, true,
+-    true, false, true, true], true, [false, true, true, true, false, true, true, true, true, true,
+-    true, true, false, true, true, true, true, true, false, false, true, true, true, true, true,
+-    true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+-    true, true, true, true, true, false, false, false, false, true, false, false, true, true, true,
+-    true, true, true, false]⟩⟩
++  ⟨some ⟨10, by decide⟩, (-60 : ℤ), ⟨[false, true, false, true, false, true, false, true, false, true, true],
++    true, [false, true, true, true, false, true, true, true, true, true, true, true, false, true,
++    true, true, true, true, false, false, true, true, true, true, true, true, true, true, true,
++    true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
++    true, true, false, false, false, false, true, false, false, true, true, true, true, true,
++    true, false]⟩⟩
+ 
+ private def bootCkpt_4 : ZConfig recordNumStates :=
+-  ⟨some ⟨108, by decide⟩, (-14 : ℤ), ⟨[false, true, true, true, true, true, true, true, true, true,
+-    true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+-    true, true, true, true, true, false, false, true, true, true, true, true, false, true, true,
+-    true, true, true, true, true, false, true, true, true, false, true, false, true, false, true,
+-    false, true, false, true, true, false, true], true, [false, true, true, true, true, true, false,
+-    true, true, true, true, true, true, false]⟩⟩
++  ⟨some ⟨5, by decide⟩, (-50 : ℤ), ⟨[true, true, false, true, true, true, true, true, true, true, false, true, true, true,
++    false, true, false, true, false, true, false, true, false, true, true, false, true],
++    false, [true, true, true, false, false, true, true, true, true, true, true, true, true, true, true,
++    true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
++    true, true, true, true, false, true, false, true, true, true, true, true, false, true,
++    true, true, true, true, true, false]⟩⟩
+ 
+ private theorem bootSeg_0 : zstepsFast recordMachine 1000 ZConfig.init = bootCkpt_0 := by
+   decide +kernel
+@@ -1540,7 +1540,7 @@
+ private theorem bootSeg_4 : zstepsFast recordMachine 1000 bootCkpt_3 = bootCkpt_4 := by
+   decide +kernel
+ 
+-private theorem bootSeg_5 : zstepsFast recordMachine 534 bootCkpt_4 = recordBootedZConfig := by
++private theorem bootSeg_5 : zstepsFast recordMachine 580 bootCkpt_4 = recordBootedZConfig := by
+   decide +kernel
+ 
+ /-- **Concrete boot**: from the all-`false` tape in state `0`, `recordMachine` reaches
+@@ -1548,9 +1548,7 @@
+ theorem recordMachine_boot :
+     recordMachine.Reaches Config.init recordBootedZConfig.toConfig := by
+   rw [← ZConfig.init_toConfig]
+-  exact (((((reaches_of_zstepsFast bootSeg_0).trans (reaches_of_zstepsFast bootSeg_1)).trans
+-    (reaches_of_zstepsFast bootSeg_2)).trans (reaches_of_zstepsFast bootSeg_3)).trans
+-    (reaches_of_zstepsFast bootSeg_4)).trans (reaches_of_zstepsFast bootSeg_5)
++  exact ((((((reaches_of_zstepsFast bootSeg_0).trans (reaches_of_zstepsFast bootSeg_1)).trans (reaches_of_zstepsFast bootSeg_2)).trans (reaches_of_zstepsFast bootSeg_3)).trans (reaches_of_zstepsFast bootSeg_4)).trans (reaches_of_zstepsFast bootSeg_5))
+ 
+ end RecordBoot
+ 
+--- a/Cryptids/Zf173/Core/CEnumSimArith.lean
++++ b/Cryptids/Zf173/Core/CEnumSimArith.lean
+@@ -2376,47 +2376,47 @@
+   DefinableFun1.app2 DefinableFun2.mul hf hg
+ 
+ -- `dagNd_36 .. dagNd_50`: pop/fetch next proof-word code from `(np, pl)` to `(a, pl')`
+-private theorem dagNd_36_runsA (t w a d h s2 : A) :
+-    ∀ np s1 pl : A, SubExecA A dagNd_36 (mkRegsA A np t w a d h s1 s2 pl) .norm
+-      (mkRegsA A (zeroA A) t w a d h (addA A s1 np) s2 (addA A pl np)) := by
+-  intro np s1 pl pref k₀ hsub hloc tgt htgt
+-  rw [← subReachesRegsA_iff hPA]
+-  have hP : Definable1 A (fun np => ∀ s1 pl : A, SubReachesRegsA A k₀ tgt
++private theorem dagNd_36_runsA (t w a d h pl : A) :
++    ∀ np s1 s2 : A, SubExecA A dagNd_36 (mkRegsA A np t w a d h s1 s2 pl) .norm
++      (mkRegsA A (zeroA A) t w a d h (addA A s1 np) (addA A s2 np) pl) := by
++  intro np s1 s2 pref k₀ hsub hloc tgt htgt
++  rw [← subReachesRegsA_iff hPA]
++  have hP : Definable1 A (fun np => ∀ s1 s2 : A, SubReachesRegsA A k₀ tgt
+       (mkRegsA A np t w a d h s1 s2 pl)
+-      (mkRegsA A (zeroA A) t w a d h (addA A s1 np) s2 (addA A pl np))) := by
++      (mkRegsA A (zeroA A) t w a d h (addA A s1 np) (addA A s2 np) pl)) := by
+     refine pa_definable1_all2' hPA ?_
+     have hm : DefinableFun1 A (fun u => cFstA A u) := pa_definableFun1_cFst hPA
+     have hs1 : DefinableFun1 A (fun u => cFstA A (cSndA A u)) :=
+       (pa_definableFun1_cFst hPA).comp (pa_definableFun1_cSnd hPA)
+-    have hpl : DefinableFun1 A (fun u => cSndA A (cSndA A u)) :=
++    have hs2 : DefinableFun1 A (fun u => cSndA A (cSndA A u)) :=
+       (pa_definableFun1_cSnd hPA).comp (pa_definableFun1_cSnd hPA)
+     exact pa_definable1_subReachesRegsA hPA k₀ tgt
+       hm (DefinableFun1.const t) (DefinableFun1.const w) (DefinableFun1.const a)
+-      (DefinableFun1.const d) (DefinableFun1.const h) hs1 (DefinableFun1.const s2) hpl
++      (DefinableFun1.const d) (DefinableFun1.const h) hs1 hs2 (DefinableFun1.const pl)
+       (DefinableFun1.const (zeroA A)) (DefinableFun1.const t) (DefinableFun1.const w)
+       (DefinableFun1.const a) (DefinableFun1.const d) (DefinableFun1.const h)
+-      (pa_definableFun1_add_f hs1 hm) (DefinableFun1.const s2) (pa_definableFun1_add_f hpl hm)
+-  refine (pa_induction hPA hP ?_ ?_) np s1 pl
+-  · intro s1' pl'
++      (pa_definableFun1_add_f hs1 hm) (pa_definableFun1_add_f hs2 hm) (DefinableFun1.const pl)
++  refine (pa_induction hPA hP ?_ ?_) np s1 s2
++  · intro s1' s2'
+     rw [pa_add_zero hPA, pa_add_zero hPA]
+     exact subReachesRegsA_of_subExecA hPA
+       (subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨0, by decide⟩ rfl)) hsub hloc htgt
+-  · intro m ih s1' pl'
+-    have hdec0 : SubExecA A dagNd_33 (mkRegsA A (succA A m) t w a d h s1' s2 pl') .norm
+-        (mkRegsA A m t w a d h s1' s2 pl') := by
+-      rw [← updateRegA_mkRegsA_0 (succA A m) t w a d h s1' s2 pl' m]
++  · intro m ih s1' s2'
++    have hdec0 : SubExecA A dagNd_33 (mkRegsA A (succA A m) t w a d h s1' s2' pl) .norm
++        (mkRegsA A m t w a d h s1' s2' pl) := by
++      rw [← updateRegA_mkRegsA_0 (succA A m) t w a d h s1' s2' pl m]
+       exact subExecA_decSucc hPA rfl
+-    have hinc8 : SubExecA A dagNd_34 (mkRegsA A m t w a d h s1' s2 pl') .norm
+-        (mkRegsA A m t w a d h s1' s2 (succA A pl')) := by
+-      rw [← updateRegA_mkRegsA_8 m t w a d h s1' s2 pl' (succA A pl')]
+-      exact subExecA_inc hPA ⟨8, by decide⟩ _
+-    have hinc6 : SubExecA A dagNd_21 (mkRegsA A m t w a d h s1' s2 (succA A pl')) (.cont 2)
+-        (mkRegsA A m t w a d h (succA A s1') s2 (succA A pl')) := by
+-      rw [← updateRegA_mkRegsA_6 m t w a d h s1' s2 (succA A pl') (succA A s1')]
++    have hinc7 : SubExecA A dagNd_34 (mkRegsA A m t w a d h s1' s2' pl) .norm
++        (mkRegsA A m t w a d h s1' (succA A s2') pl) := by
++      rw [← updateRegA_mkRegsA_7 m t w a d h s1' s2' pl (succA A s2')]
++      exact subExecA_inc hPA ⟨7, by decide⟩ _
++    have hinc6 : SubExecA A dagNd_21 (mkRegsA A m t w a d h s1' (succA A s2') pl) (.cont 2)
++        (mkRegsA A m t w a d h (succA A s1') (succA A s2') pl) := by
++      rw [← updateRegA_mkRegsA_6 m t w a d h s1' (succA A s2') pl (succA A s1')]
+       exact subExecA_incContinue hPA ⟨6, by decide⟩ 2 _
+-    have h37 : SubExecA A dagNd_35 (mkRegsA A m t w a d h s1' s2 pl') (.cont 1)
+-        (mkRegsA A m t w a d h (succA A s1') s2 (succA A pl')) :=
+-      subExecA_nodeSeqContEsc hPA hinc8 hinc6
++    have h37 : SubExecA A dagNd_35 (mkRegsA A m t w a d h s1' s2' pl) (.cont 1)
++        (mkRegsA A m t w a d h (succA A s1') (succA A s2') pl) :=
++      subExecA_nodeSeqContEsc hPA hinc7 hinc6
+     rcases dagExitTarget_norm_append_false recordTree_wellFormed pref hsub k₀ hloc with
+       ⟨rPC, hrLoc, _, hrTgt⟩
+     have h1 := subReachesRegsA_of_subExecA hPA hdec0
+@@ -2425,7 +2425,7 @@
+     have h2 := subReachesRegsA_of_subExecA hPA h37
+       (dagSubTree_append_node recordTree dagNd_33 dagNd_35 3 pref hsub).2 hrLoc
+       (dagExitTarget_cont_one_append_true recordTree pref k₀ hloc)
+-    have ih' := ih (succA A s1') (succA A pl')
++    have ih' := ih (succA A s1') (succA A s2')
+     rw [pa_succ_add hPA, ← pa_add_succ hPA, pa_succ_add hPA, ← pa_add_succ hPA] at ih'
+     exact subReachesRegsA_trans hPA h1 (subReachesRegsA_trans hPA h2 ih')
+ 
+@@ -2481,8 +2481,9 @@
+ open Classical in
+ private theorem dagNd_41_runsA (np t w a d h pl : A) :
+     SubExecA A dagNd_41 (mkRegsA A np t w a d h (zeroA A) (zeroA A) pl) .norm
+-      (mkRegsA A (if pl = zeroA A then succA A np else np) t w a d h (zeroA A) (zeroA A)
+-        (if pl = zeroA A then np else subA A pl (ofNatA A 1))) := by
++      (mkRegsA A (if pl = zeroA A then succA A np else np) t w a d h (zeroA A)
++        (if pl = zeroA A then np else zeroA A)
++        (if pl = zeroA A then zeroA A else subA A pl (ofNatA A 1))) := by
+   rcases pa_cases hPA pl with rfl | ⟨p, rfl⟩
+   · simp only [↓reduceIte]
+     have h32 : SubExecA A dagNd_32 (mkRegsA A np t w a d h (zeroA A) (zeroA A) (zeroA A)) .norm
+@@ -2490,20 +2491,28 @@
+       subExecA_nodeLeftBrk1 (subExecA_decZero hPA ⟨8, by decide⟩ rfl)
+     have h36 := dagNd_36_runsA hPA t w a d h (zeroA A) np (zeroA A) (zeroA A)
+     simp only [pa_zero_add hPA] at h36
+-    have h39 := dagNd_39_runsA hPA t w a d h (zeroA A) np (zeroA A) np
++    have h40 : SubExecA A dagNd_40 (mkRegsA A np t w a d h (zeroA A) (zeroA A) (zeroA A)) .norm
++        (mkRegsA A (zeroA A) t w a d h np np (zeroA A)) := subExecA_nodeSeqNorm hPA h32 h36
++    have h39 := dagNd_39_runsA hPA t w a d h np (zeroA A) (zeroA A) np
+     simp only [pa_zero_add hPA] at h39
+-    exact subExecA_nodeSeqNorm hPA h32 (subExecA_nodeSeqContBrk1 hPA h36 h39)
++    exact subExecA_nodeSeqContBrk1 hPA h40 h39
+   · have hsub_one : subA A (succA A p) (ofNatA A 1) = p := by
+       apply pa_sub_eq_of_add_eq hPA
+       rw [show ofNatA A 1 = succA A (zeroA A) from rfl, pa_add_comm hPA (succA A (zeroA A)) p,
+         pa_add_succ hPA, pa_add_zero hPA]
+-    rw [ite_eq_right (pa_succ_ne_zero hPA p), ite_eq_right (pa_succ_ne_zero hPA p), hsub_one]
++    rw [ite_eq_right (pa_succ_ne_zero hPA p), ite_eq_right (pa_succ_ne_zero hPA p),
++      ite_eq_right (pa_succ_ne_zero hPA p), hsub_one]
+     have hdec : SubExecA A dagNd_31 (mkRegsA A np t w a d h (zeroA A) (zeroA A) (succA A p)) .norm
+         (mkRegsA A np t w a d h (zeroA A) (zeroA A) p) := by
+       rw [← updateRegA_mkRegsA_8 np t w a d h (zeroA A) (zeroA A) (succA A p) p]
+       exact subExecA_decSucc hPA rfl
+-    exact subExecA_nodeLeftBrk1 (subExecA_nodeSeqBrk hPA (by decide) hdec
+-      (subExecA_breakTo hPA 1 _))
++    have h32 : SubExecA A dagNd_32 (mkRegsA A np t w a d h (zeroA A) (zeroA A) (succA A p))
++        (.brk 2) (mkRegsA A np t w a d h (zeroA A) (zeroA A) p) :=
++      subExecA_nodeSeqBrk hPA (by decide) hdec (subExecA_breakTo hPA 2 _)
++    have h40 : SubExecA A dagNd_40 (mkRegsA A np t w a d h (zeroA A) (zeroA A) (succA A p))
++        (.brk 1) (mkRegsA A np t w a d h (zeroA A) (zeroA A) p) :=
++      subExecA_nodeLeftBrkSucc (d := 0) h32
++    exact subExecA_nodeLeftBrk1 h40
+ 
+ private theorem dagNd_42_zeroA (np t w a d h s1 s2 : A) :
+     SubExecA A dagNd_42 (mkRegsA A np t w a d h s1 s2 (zeroA A)) .norm
+@@ -2868,19 +2877,44 @@
+ 
+ open Classical in
+ private theorem dagNd_49_runsA (np t w d h pl : A) :
+-    let code := if pl = zeroA A then np else subA A pl (ofNatA A 1)
++    let code := if pl = zeroA A then pairC A (zeroA A) np else subA A pl (ofNatA A 1)
+     let np' := if pl = zeroA A then succA A np else np
+     SubExecA A dagNd_49 (mkRegsA A np t w (zeroA A) d h (zeroA A) (zeroA A) pl) .norm
+       (mkRegsA A np' t w (fstC A code) d h (zeroA A) (zeroA A) (sndC A code)) := by
+-  intro code np'
+-  have h42 := dagNd_41_runsA hPA np t w (zeroA A) d h pl
+-  have h46 := dagNd_45_runsA hPA np' t w (zeroA A) d h code
+-  have h48 := dagNd_47_runsA hPA np' t w d h (zeroA A) (sndC A code) (zeroA A) (fstC A code)
+-  rw [pa_zero_add hPA] at h48
+-  have h49 : SubExecA A dagNd_48 (mkRegsA A np' t w (zeroA A) d h (zeroA A) (zeroA A) code) .norm
+-      (mkRegsA A np' t w (fstC A code) d h (zeroA A) (zeroA A) (sndC A code)) :=
+-    subExecA_nodeSeqNorm hPA h46 h48
+-  exact subExecA_nodeSeqNorm hPA h42 h49
++  by_cases hpl : pl = zeroA A
++  · subst hpl
++    intro code np'
++    have h42 := dagNd_41_runsA hPA np t w (zeroA A) d h (zeroA A)
++    simp only [↓reduceIte] at h42
++    simp only [code, np', ↓reduceIte, pa_fstC_pairC hPA, pa_sndC_pairC hPA]
++    have h43 := dagNd_42_zeroA hPA (succA A np) t w (zeroA A) d h (zeroA A) np
++    have h44 := dagNd_44_runsA hPA (succA A np) t w (zeroA A) d h (zeroA A) (zeroA A) np
++    rw [pa_zero_add hPA] at h44
++    have h46 : SubExecA A dagNd_45
++        (mkRegsA A (succA A np) t w (zeroA A) d h (zeroA A) np (zeroA A)) .norm
++        (mkRegsA A (succA A np) t w (zeroA A) d h (zeroA A) (zeroA A) np) :=
++      subExecA_nodeSeqNorm hPA h43 h44
++    have h48 := dagNd_47_runsA hPA (succA A np) t w d h (zeroA A) np (zeroA A) (zeroA A)
++    rw [pa_add_zero hPA] at h48
++    have h49 : SubExecA A dagNd_48
++        (mkRegsA A (succA A np) t w (zeroA A) d h (zeroA A) np (zeroA A)) .norm
++        (mkRegsA A (succA A np) t w (zeroA A) d h (zeroA A) (zeroA A) np) :=
++      subExecA_nodeSeqNorm hPA h46 h48
++    exact subExecA_nodeSeqNorm hPA h42 h49
++  · intro code np'
++    have h42 := dagNd_41_runsA hPA np t w (zeroA A) d h pl
++    simp only [hpl, ↓reduceIte] at h42
++    simp only [code, np', hpl, ↓reduceIte]
++    have h46 := dagNd_45_runsA hPA np t w (zeroA A) d h (subA A pl (ofNatA A 1))
++    have h48 := dagNd_47_runsA hPA np t w d h (zeroA A) (sndC A (subA A pl (ofNatA A 1)))
++      (zeroA A) (fstC A (subA A pl (ofNatA A 1)))
++    rw [pa_zero_add hPA] at h48
++    have h49 : SubExecA A dagNd_48
++        (mkRegsA A np t w (zeroA A) d h (zeroA A) (zeroA A) (subA A pl (ofNatA A 1))) .norm
++        (mkRegsA A np t w (fstC A (subA A pl (ofNatA A 1))) d h (zeroA A) (zeroA A)
++          (sndC A (subA A pl (ofNatA A 1)))) :=
++      subExecA_nodeSeqNorm hPA h46 h48
++    exact subExecA_nodeSeqNorm hPA h42 h49
+ 
+ -- `dagNd_51 .. dagNd_59`: `PAIR_CORE_5` (`decCont1`-based Cantor pairing) & `p0`
+ private theorem dagNd_51_runsA (np t a d h s2 pl : A) :
+@@ -4501,7 +4535,7 @@
+   have hloc_36 : recordTree.locate [true, true] 0 = some 2625 := rfl
+   have htgt_36_cont : dagExitTarget recordTree [true, true] (.cont 2) =
+       some ⟨0, by decide⟩ := by decide +kernel
+-  set code := if st.pl = zeroA A then st.np else subA A st.pl (ofNatA A 1)
++  set code := if st.pl = zeroA A then pairC A (zeroA A) st.np else subA A st.pl (ofNatA A 1)
+   set np' := if st.pl = zeroA A then succA A st.np else st.np
+   have h50 := dagNd_49_runsA hPA st.np st.mem.t st.mem.w st.mem.d st.mem.h st.pl
+   rcases h50 [true, false, false] ⟨21, by decide⟩ hsub_50 hloc_50 ⟨38, by decide⟩ htgt_50 with
+--- a/Cryptids/Zf173/Core/CProofArith.lean
++++ b/Cryptids/Zf173/Core/CProofArith.lean
+@@ -9,7 +9,7 @@
+ /-!
+ # Arithmetic Internalization of `C_NEQ + G_B2`, `CertC`, Proof Compilation, and `CEnumHalts`
+ 
+-Lifts the 5-axiom `{→, ∀, ∉, ≠}` coded Hilbert calculus `C_NEQ + G_B2` (used by the 173-state
++Lifts the 5-axiom `{→, ∀, ∉, ≠}` coded Hilbert calculus `C_NEQ + G_B2` (used by the 172-state
+ `zf_173` machine),
+ Hilbert proof certificates `CertC`, proof-word compiler `exists_cCompileProof`, and the 3-command
+ enumerator (`SHIFT`/`MP`/`AX`) into **any** first-order model `A ⊨ PA` (including nonstandard models
+@@ -1361,7 +1361,7 @@
+ noncomputable def cEnumStepA (A : Type) [L_arith.Structure A] (st : CStoreA A) :
+     Option (CStoreA A) :=
+   let np' := if st.pl = zeroA A then succA A st.np else st.np
+-  let code := if st.pl = zeroA A then st.np else subA A st.pl (ofNatA A 1)
++  let code := if st.pl = zeroA A then pairC A (zeroA A) st.np else subA A st.pl (ofNatA A 1)
+   match cStepPlA A code st.mem with
+   | none => none
+   | some (pl', mem') => some ⟨np', pl', mem'⟩
+@@ -1700,9 +1700,10 @@
+     pa_definableFun1_cFstA_f hPA (pa_definableFun1_cSndA_f hPA (pa_definableFun1_cSndA_f hPA hm'))
+   have hmh' :=
+     pa_definableFun1_cSndA_f hPA (pa_definableFun1_cSndA_f hPA (pa_definableFun1_cSndA_f hPA hm'))
++  have hc0 := DefinableFun1.app2 (pa_definableFun2_pairC hPA) (DefinableFun1.const (zeroA A)) hnp
+   have hbr0 := (Definable1.eq_const_right (c := zeroA A) hpl).and
+     ((Definable1.eq_funs hnp' (DefinableFun1.succ.comp hnp)).and
+-      (pa_definable_stepPlRel hPA hnp hpl' hmt hmw hmd hmh hmt' hmw' hmd' hmh'))
++      (pa_definable_stepPlRel hPA hc0 hpl' hmt hmw hmd hmh hmt' hmw' hmd' hmh'))
+   have hc1 := pa_definableFun1_sub_f hPA hpl (DefinableFun1.const (ofNatA A 1))
+   have hbr1 := (Definable1.eq_const_right (c := zeroA A) hpl).not.and
+     ((Definable1.eq_funs hnp' hnp).and
+@@ -1715,7 +1716,7 @@
+     constructor
+     · intro h
+       left
+-      cases hcmd : cStepPlA A (cFstA A (cFstA A w)) _ with
++      cases hcmd : cStepPlA A (pairC A (zeroA A) (cFstA A (cFstA A w))) _ with
+       | none => rw [hcmd] at h; cases h
+       | some res =>
+         rcases res with ⟨pl1, m1⟩
+@@ -1920,7 +1921,7 @@
+   have hmt := pa_definableFun1_cFstA_f hPA hm
+   have hmh :=
+     pa_definableFun1_cSndA_f hPA (pa_definableFun1_cSndA_f hPA (pa_definableFun1_cSndA_f hPA hm))
+-  have hc0 := hnp
++  have hc0 := DefinableFun1.app2 (pa_definableFun2_pairC hPA) (DefinableFun1.const (zeroA A)) hnp
+   have hc1 := pa_definableFun1_sub_f hPA hpl (DefinableFun1.const (ofNatA A 1))
+   have hnone_of : ∀ {fc : A → A}, DefinableFun1 A fc →
+       Definable1 A (fun x =>
+@@ -1941,7 +1942,7 @@
+     · intro h
+       dsimp only at h; rw [ite_eq_left hpl0] at h
+       left
+-      cases hcmd : cStepPlA A (cFstA A (fst x)) mx with
++      cases hcmd : cStepPlA A (pairC A (zeroA A) (cFstA A (fst x))) mx with
+       | none => exact ⟨hpl0, (pa_cStepPlA_none_iff _ mx).mp hcmd⟩
+       | some res => rcases res with ⟨_, _⟩; rw [hcmd] at h; cases h
+     · rintro (⟨_, hc⟩ | ⟨hne, _⟩)
+@@ -2195,7 +2196,7 @@
+           simp only [decodeCStoreA, cFstA, cSndA, pa_cUnpair_cPair hPA, m₁]
+         rw [hst1] at hr1
+         set n := addA A (ofNatA A 2) d
+-        cases hc : cStepPlA A n m₁ with
++        cases hc : cStepPlA A (pairC A (zeroA A) n) m₁ with
+         | none =>
+           left
+           refine ⟨k₁, a₁, b₁, ⟨n, zeroA A, m₁⟩, hr1, ?_⟩
+@@ -4045,9 +4046,30 @@
+             congrArg (fun z => addA A z d2) (pa_add_assoc hPA _ _ _).symm
+         _ = addA A (addA A (ofNatA A 6) d1) (addA A (ofNatA A 1) d2) := pa_add_assoc hPA _ _ _
+     exact pa_le_trans hPA ⟨ofNatA A 5, pa_ofNat_add hPA 2 5⟩ h7
+-  rcases pa_cEnumRunA_reaches_or_halts hPA N hN_ge with hhalt | ⟨k₁, a₁, b₁, m₀, hr1⟩
++  have hN1 : leA A (ofNatA A 2) (succA A N) :=
++    pa_le_trans hPA hN_ge ⟨ofNatA A 1, by
++      rw [show ofNatA A 1 = succA A (zeroA A) from rfl, pa_add_succ hPA, pa_add_zero hPA]⟩
++  rcases pa_cEnumRunA_reaches_or_halts hPA (succA A N) hN1 with hhalt | ⟨k₀, a₀, b₀, m₀', hr0⟩
+   · exact hhalt
+-  · set t_ax : A := if zeroA A ≠ addA A m₀.d (ofNatA A 1) ∧ zeroA A ≠ addA A m₀.h (zeroA A)
++  have hdecN : cDecodeStepA A (pairC A (zeroA A) (succA A N)) = (.shift, succA A N) :=
++    pa_cDecodeStepA_wordShift hPA (succA A N)
++  cases hsh : cStepCmdA A CCmdA.shift m₀' with
++  | none =>
++    refine ⟨k₀, a₀, b₀, ⟨succA A N, zeroA A, m₀'⟩, hr0, ?_⟩
++    have hc : cStepPlA A (pairC A (zeroA A) (succA A N)) m₀' = none := by
++      unfold cStepPlA; simp only [hdecN, hsh]
++    unfold cEnumStepA; dsimp only
++    rw [ite_eq_left rfl, ite_eq_left rfl, hc]
++  | some m₀ =>
++    have hc : cStepPlA A (pairC A (zeroA A) (succA A N)) m₀' = some (succA A N, m₀) := by
++      unfold cStepPlA; simp only [hdecN, hsh]
++    have hfresh : cEnumStepA A ⟨succA A N, zeroA A, m₀'⟩ =
++        some ⟨succA A (succA A N), succA A N, m₀⟩ := by
++      unfold cEnumStepA; dsimp only
++      rw [ite_eq_left rfl, ite_eq_left rfl, hc]
++    rcases arithCEnumStep_single_step hPA hfresh with ⟨a_f, b_f, hr_f⟩
++    rcases arithCEnumReaches_trans hPA hr0 hr_f with ⟨a₁, b₁, hr1⟩
++    set t_ax : A := if zeroA A ≠ addA A m₀.d (ofNatA A 1) ∧ zeroA A ≠ addA A m₀.h (zeroA A)
+       then cAxGSwA A (zeroA A) (addA A m₀.d (ofNatA A 1)) (addA A m₀.h (zeroA A)) else zeroA A
+     set m_ax : CMemA A :=
+       ⟨t_ax, pairC A (cAxA16SwA A (zeroA A) (addA A m₀.d (ofNatA A 1)) (addA A m₀.h (zeroA A)))
+@@ -4055,8 +4077,9 @@
+         (pairC A (cAxA2SwA A (addA A m₀.d (ofNatA A 1)) (addA A m₀.h (zeroA A)))
+         (pairC A (cAxA7SwA A (zeroA A) (addA A m₀.d (ofNatA A 1)) (addA A m₀.h (zeroA A)) m₀.d)
+         (pairC A (cQSwA A m₀.d m₀.h) (pairC A m₀.t m₀.w))))), zeroA A, zeroA A⟩
+-    have h_step0 : cEnumStepA A ⟨N, zeroA A, m₀⟩ =
+-        some ⟨succA A N, cWordShiftRepA A 5 (cConsCmdA A (.mp (zeroA A)) w_main), m_ax⟩ := by
++    have h_step0 : cEnumStepA A ⟨succA A (succA A N), succA A N, m₀⟩ =
++        some ⟨succA A (succA A N), cWordShiftRepA A 5 (cConsCmdA A (.mp (zeroA A)) w_main),
++          m_ax⟩ := by
+       have hpl0 : cStepPlA A N m₀ =
+           some (cWordShiftRepA A 5 (cConsCmdA A (.mp (zeroA A)) w_main), m_ax) := by
+         unfold cStepPlA; dsimp only
+@@ -4085,7 +4108,8 @@
+         dsimp only
+         simp [cStepCmdA, ite_eq_right (pa_zero_ne_add_one hPA m₀.d), m_ax, t_ax]
+       unfold cEnumStepA; dsimp only
+-      rw [ite_eq_left rfl, ite_eq_left rfl, hpl0]
++      rw [ite_eq_right (pa_succ_ne_zero hPA N), ite_eq_right (pa_succ_ne_zero hPA N),
++        pa_sub_succ_one hPA N, hpl0]
+     rcases hrun_proof (pairC A m₀.t m₀.w) with ⟨W', h', _, hrun_pr⟩
+     rw [hfinal, pa_swA_one hPA] at hrun_pr
+     have hrun_halt : TailExecNone A w_halt_end ⟨zeroA A, pairC A (ofNatA A 1) W', zeroA A,
+@@ -4108,16 +4132,15 @@
+       rw [pa_add_zero hPA]
+       exact hrun_main
+     rcases h_reset with ⟨k₂, a₂, b₂, wf, mk, htr, hn⟩
+-    rcases pa_cEnumReaches_of_tailReaches hPA htr (succA A N) with ⟨a₂', b₂', hr2⟩
++    rcases pa_cEnumReaches_of_tailReaches hPA htr (succA A (succA A N)) with ⟨a₂', b₂', hr2⟩
+     have hr2' : ArithCEnumReaches A k₂ a₂' b₂'
+-        ⟨succA A N, cWordShiftRepA A 5 (cConsCmdA A (.mp (zeroA A)) w_main), m_ax⟩
+-        ⟨succA A N, succA A wf, decodeCMemA A mk⟩ := by
++        ⟨succA A (succA A N), cWordShiftRepA A 5 (cConsCmdA A (.mp (zeroA A)) w_main), m_ax⟩
++        ⟨succA A (succA A N), succA A wf, decodeCMemA A mk⟩ := by
+       simpa only [pa_decodeCMemA_encode hPA] using hr2
+     rcases arithCEnumStep_single_step hPA h_step0 with ⟨a_s, b_s, hr_s⟩
+     rcases arithCEnumReaches_trans hPA hr1 hr_s with ⟨a12, b12, hr12⟩
+     rcases arithCEnumReaches_trans hPA hr12 hr2' with ⟨aa, bb, hr_all⟩
+-    refine ⟨addA A (addA A k₁ (ofNatA A 1)) k₂, aa, bb, ⟨succA A N, succA A wf, decodeCMemA A mk⟩,
+-      hr_all, ?_⟩
++    refine ⟨_, aa, bb, _, hr_all, ?_⟩
+     unfold cEnumStepA
+     dsimp only
+     rw [ite_eq_right (pa_succ_ne_zero hPA wf), ite_eq_right (pa_succ_ne_zero hPA wf),
+--- a/Cryptids/Zf173/Core/MachineDef.lean
++++ b/Cryptids/Zf173/Core/MachineDef.lean
+@@ -8,9 +8,9 @@
+ meta import Lean.Elab.Term
+ 
+ /-!
+-# Compile-Time Balanced BST Loader for the 173-State ZF Consistency Turing Machine (`zf_173`)
++# Compile-Time Balanced BST Loader for the 172-State ZF Consistency Turing Machine (`zf_173`)
+ 
+-Loads the 173-state, 2-symbol, 1-tape standard Busy Beaver Turing machine transition table from
++Loads the 172-state, 2-symbol, 1-tape standard Busy Beaver Turing machine transition table from
+ `third_party/jamesyc_busybeaver/machine.txt` at elaboration time and synthesizes a balanced
+ binary-search dispatch tree (`O(log N)` pure-kernel reduction, zero axioms).
+ 
+@@ -106,17 +106,17 @@
+ namespace ZfcIndependentTm
+ 
+ /-- Exact Busy Beaver state count of `recordMachine`. -/
+-abbrev recordNumStates : ℕ := 173
++abbrev recordNumStates : ℕ := 172
+ 
+ instance : NeZero recordNumStates := ⟨by decide⟩
+ 
+ open scoped ZfcIndependentTm.MachineLoader in
+-/-- The 173-state, 2-symbol standard Busy Beaver Turing machine loaded from
++/-- The 172-state, 2-symbol standard Busy Beaver Turing machine loaded from
+ `third_party/jamesyc_busybeaver/machine.txt` into a balanced `O(log N)` BST. -/
+ def recordMachine : TM recordNumStates :=
+   load_tm_bst% "third_party/jamesyc_busybeaver/machine.txt"
+ 
+-theorem recordMachine_numStates : recordMachine.numStates = 173 := rfl
++theorem recordMachine_numStates : recordMachine.numStates = 172 := rfl
+ 
+ /-- Strictly fewer states than the 192-state `ZF192` record (`[]` axioms). -/
+ theorem recordMachine_beats_record : recordMachine.numStates < 192 := by decide
+--- a/Cryptids/Zf173/Core/VMCorrectnessBase.lean
++++ b/Cryptids/Zf173/Core/VMCorrectnessBase.lean
+@@ -66,7 +66,7 @@
+         recordBootPhysState.regs recordInitPad).toConfig :=
+   (ZConfig.toConfig_eq_iff _ _).mpr (by decide +kernel)
+ 
+-abbrev recordBootMergeSteps : ℕ := 762
++abbrev recordBootMergeSteps : ℕ := 213
+ 
+ private def recordBootRmCkpt_0 : RMState recordNumRegs recordProgLen :=
+   { pc := ⟨19, by decide⟩, regs := fun r => [0, 2, 3, 0, 0, 0, 4, 0, 0].getD r.val 0 }
+@@ -75,45 +75,11 @@
+ private def recordBootRmCkpt_2 : RMState recordNumRegs recordProgLen :=
+   { pc := ⟨7, by decide⟩, regs := fun r => [1, 4, 3, 0, 0, 0, 0, 0, 0].getD r.val 0 }
+ private def recordBootRmCkpt_3 : RMState recordNumRegs recordProgLen :=
+-  { pc := ⟨29, by decide⟩, regs := fun r => [2, 4, 0, 0, 0, 2, 0, 0, 0].getD r.val 0 }
++  { pc := ⟨34, by decide⟩, regs := fun r => [2, 4, 0, 0, 0, 2, 0, 1, 0].getD r.val 0 }
+ private def recordBootRmCkpt_4 : RMState recordNumRegs recordProgLen :=
+-  { pc := ⟨2560, by decide⟩, regs := fun r => [2, 1, 0, 0, 0, 2, 2, 1, 0].getD r.val 0 }
++  { pc := ⟨2624, by decide⟩, regs := fun r => [2, 2, 0, 0, 0, 5, 0, 0, 1].getD r.val 0 }
+ private def recordBootRmCkpt_5 : RMState recordNumRegs recordProgLen :=
+-  { pc := ⟨2562, by decide⟩, regs := fun r => [2, 1, 0, 0, 0, 2, 1, 7, 0].getD r.val 0 }
+-private def recordBootRmCkpt_6 : RMState recordNumRegs recordProgLen :=
+-  { pc := ⟨2565, by decide⟩, regs := fun r => [2, 0, 1, 0, 0, 2, 0, 8, 0].getD r.val 0 }
+-private def recordBootRmCkpt_7 : RMState recordNumRegs recordProgLen :=
+-  { pc := ⟨2576, by decide⟩, regs := fun r => [2, 0, 7, 0, 0, 2, 1, 0, 0].getD r.val 0 }
+-private def recordBootRmCkpt_8 : RMState recordNumRegs recordProgLen :=
+-  { pc := ⟨2574, by decide⟩, regs := fun r => [2, 0, 0, 0, 0, 2, 3, 0, 0].getD r.val 0 }
+-private def recordBootRmCkpt_9 : RMState recordNumRegs recordProgLen :=
+-  { pc := ⟨2579, by decide⟩, regs := fun r => [2, 0, 0, 0, 0, 2, 3, 5, 0].getD r.val 0 }
+-private def recordBootRmCkpt_10 : RMState recordNumRegs recordProgLen :=
+-  { pc := ⟨2583, by decide⟩, regs := fun r => [2, 2, 0, 0, 0, 2, 0, 11, 0].getD r.val 0 }
+-private def recordBootRmCkpt_11 : RMState recordNumRegs recordProgLen :=
+-  { pc := ⟨2586, by decide⟩, regs := fun r => [2, 1, 0, 0, 0, 2, 0, 14, 0].getD r.val 0 }
+-private def recordBootRmCkpt_12 : RMState recordNumRegs recordProgLen :=
+-  { pc := ⟨2588, by decide⟩, regs := fun r => [2, 27, 0, 0, 0, 2, 0, 8, 0].getD r.val 0 }
+-private def recordBootRmCkpt_13 : RMState recordNumRegs recordProgLen :=
+-  { pc := ⟨2585, by decide⟩, regs := fun r => [2, 52, 0, 0, 0, 2, 0, 1, 0].getD r.val 0 }
+-private def recordBootRmCkpt_14 : RMState recordNumRegs recordProgLen :=
+-  { pc := ⟨2590, by decide⟩, regs := fun r => [2, 49, 0, 0, 0, 2, 11, 0, 0].getD r.val 0 }
+-private def recordBootRmCkpt_15 : RMState recordNumRegs recordProgLen :=
+-  { pc := ⟨2590, by decide⟩, regs := fun r => [2, 33, 0, 0, 0, 2, 27, 0, 0].getD r.val 0 }
+-private def recordBootRmCkpt_16 : RMState recordNumRegs recordProgLen :=
+-  { pc := ⟨2590, by decide⟩, regs := fun r => [2, 17, 0, 0, 0, 2, 43, 0, 0].getD r.val 0 }
+-private def recordBootRmCkpt_17 : RMState recordNumRegs recordProgLen :=
+-  { pc := ⟨2590, by decide⟩, regs := fun r => [2, 1, 0, 0, 0, 2, 59, 0, 0].getD r.val 0 }
+-private def recordBootRmCkpt_18 : RMState recordNumRegs recordProgLen :=
+-  { pc := ⟨2597, by decide⟩, regs := fun r => [2, 0, 0, 0, 0, 0, 50, 0, 0].getD r.val 0 }
+-private def recordBootRmCkpt_19 : RMState recordNumRegs recordProgLen :=
+-  { pc := ⟨2600, by decide⟩, regs := fun r => [2, 0, 0, 0, 0, 0, 39, 0, 0].getD r.val 0 }
+-private def recordBootRmCkpt_20 : RMState recordNumRegs recordProgLen :=
+-  { pc := ⟨2599, by decide⟩, regs := fun r => [2, 0, 0, 0, 0, 0, 29, 0, 0].getD r.val 0 }
+-private def recordBootRmCkpt_21 : RMState recordNumRegs recordProgLen :=
+-  { pc := ⟨2597, by decide⟩, regs := fun r => [2, 0, 0, 0, 0, 0, 18, 0, 0].getD r.val 0 }
+-private def recordBootRmCkpt_22 : RMState recordNumRegs recordProgLen :=
+-  { pc := ⟨2600, by decide⟩, regs := fun r => [2, 0, 0, 0, 0, 0, 7, 0, 0].getD r.val 0 }
++  { pc := ⟨2619, by decide⟩, regs := fun r => [2, 0, 0, 0, 0, 0, 1, 0, 0].getD r.val 0 }
+ private theorem recordBoot_rmSeg_0 :
+     ((rmSteps recordLogicalProg 32 recordBootLogicalState).map
+       (rmStateEq · recordBootRmCkpt_0)).getD false = true := by
+@@ -139,75 +105,7 @@
+       (rmStateEq · recordBootRmCkpt_5)).getD false = true := by
+   decide +kernel
+ private theorem recordBoot_rmSeg_6 :
+-    ((rmSteps recordLogicalProg 32 recordBootRmCkpt_5).map
+-      (rmStateEq · recordBootRmCkpt_6)).getD false = true := by
+-  decide +kernel
+-private theorem recordBoot_rmSeg_7 :
+-    ((rmSteps recordLogicalProg 32 recordBootRmCkpt_6).map
+-      (rmStateEq · recordBootRmCkpt_7)).getD false = true := by
+-  decide +kernel
+-private theorem recordBoot_rmSeg_8 :
+-    ((rmSteps recordLogicalProg 32 recordBootRmCkpt_7).map
+-      (rmStateEq · recordBootRmCkpt_8)).getD false = true := by
+-  decide +kernel
+-private theorem recordBoot_rmSeg_9 :
+-    ((rmSteps recordLogicalProg 32 recordBootRmCkpt_8).map
+-      (rmStateEq · recordBootRmCkpt_9)).getD false = true := by
+-  decide +kernel
+-private theorem recordBoot_rmSeg_10 :
+-    ((rmSteps recordLogicalProg 32 recordBootRmCkpt_9).map
+-      (rmStateEq · recordBootRmCkpt_10)).getD false = true := by
+-  decide +kernel
+-private theorem recordBoot_rmSeg_11 :
+-    ((rmSteps recordLogicalProg 32 recordBootRmCkpt_10).map
+-      (rmStateEq · recordBootRmCkpt_11)).getD false = true := by
+-  decide +kernel
+-private theorem recordBoot_rmSeg_12 :
+-    ((rmSteps recordLogicalProg 32 recordBootRmCkpt_11).map
+-      (rmStateEq · recordBootRmCkpt_12)).getD false = true := by
+-  decide +kernel
+-private theorem recordBoot_rmSeg_13 :
+-    ((rmSteps recordLogicalProg 32 recordBootRmCkpt_12).map
+-      (rmStateEq · recordBootRmCkpt_13)).getD false = true := by
+-  decide +kernel
+-private theorem recordBoot_rmSeg_14 :
+-    ((rmSteps recordLogicalProg 32 recordBootRmCkpt_13).map
+-      (rmStateEq · recordBootRmCkpt_14)).getD false = true := by
+-  decide +kernel
+-private theorem recordBoot_rmSeg_15 :
+-    ((rmSteps recordLogicalProg 32 recordBootRmCkpt_14).map
+-      (rmStateEq · recordBootRmCkpt_15)).getD false = true := by
+-  decide +kernel
+-private theorem recordBoot_rmSeg_16 :
+-    ((rmSteps recordLogicalProg 32 recordBootRmCkpt_15).map
+-      (rmStateEq · recordBootRmCkpt_16)).getD false = true := by
+-  decide +kernel
+-private theorem recordBoot_rmSeg_17 :
+-    ((rmSteps recordLogicalProg 32 recordBootRmCkpt_16).map
+-      (rmStateEq · recordBootRmCkpt_17)).getD false = true := by
+-  decide +kernel
+-private theorem recordBoot_rmSeg_18 :
+-    ((rmSteps recordLogicalProg 32 recordBootRmCkpt_17).map
+-      (rmStateEq · recordBootRmCkpt_18)).getD false = true := by
+-  decide +kernel
+-private theorem recordBoot_rmSeg_19 :
+-    ((rmSteps recordLogicalProg 32 recordBootRmCkpt_18).map
+-      (rmStateEq · recordBootRmCkpt_19)).getD false = true := by
+-  decide +kernel
+-private theorem recordBoot_rmSeg_20 :
+-    ((rmSteps recordLogicalProg 32 recordBootRmCkpt_19).map
+-      (rmStateEq · recordBootRmCkpt_20)).getD false = true := by
+-  decide +kernel
+-private theorem recordBoot_rmSeg_21 :
+-    ((rmSteps recordLogicalProg 32 recordBootRmCkpt_20).map
+-      (rmStateEq · recordBootRmCkpt_21)).getD false = true := by
+-  decide +kernel
+-private theorem recordBoot_rmSeg_22 :
+-    ((rmSteps recordLogicalProg 32 recordBootRmCkpt_21).map
+-      (rmStateEq · recordBootRmCkpt_22)).getD false = true := by
+-  decide +kernel
+-private theorem recordBoot_rmSeg_23 :
+-    ((rmSteps recordLogicalProg 26 recordBootRmCkpt_22).map
++    ((rmSteps recordLogicalProg 21 recordBootRmCkpt_5).map
+       (rmStateEq · recordCanonicalState)).getD false = true := by
+   decide +kernel
+ 
+@@ -216,42 +114,12 @@
+       ((rmSteps recordLogicalProg k s₁).map (rmStateEq · s₂)).getD false = true → Q s₂ → Q s₁)
+     (hc : Q recordCanonicalState) :
+     Q recordBootLogicalState :=
+-  hstep recordBoot_rmSeg_0 (hstep recordBoot_rmSeg_1 (hstep recordBoot_rmSeg_2
+-    (hstep recordBoot_rmSeg_3 (hstep recordBoot_rmSeg_4 (hstep recordBoot_rmSeg_5
+-    (hstep recordBoot_rmSeg_6 (hstep recordBoot_rmSeg_7 (hstep recordBoot_rmSeg_8
+-    (hstep recordBoot_rmSeg_9 (hstep recordBoot_rmSeg_10 (hstep recordBoot_rmSeg_11
+-    (hstep recordBoot_rmSeg_12 (hstep recordBoot_rmSeg_13 (hstep recordBoot_rmSeg_14
+-    (hstep recordBoot_rmSeg_15 (hstep recordBoot_rmSeg_16 (hstep recordBoot_rmSeg_17
+-    (hstep recordBoot_rmSeg_18 (hstep recordBoot_rmSeg_19 (hstep recordBoot_rmSeg_20
+-    (hstep recordBoot_rmSeg_21 (hstep recordBoot_rmSeg_22 (hstep recordBoot_rmSeg_23
+-    (hc))))))))))))))))))))))))
++  hstep recordBoot_rmSeg_0 (hstep recordBoot_rmSeg_1 (hstep recordBoot_rmSeg_2 (hstep recordBoot_rmSeg_3 (hstep recordBoot_rmSeg_4 (hstep recordBoot_rmSeg_5 (hstep recordBoot_rmSeg_6 (hc)))))))
+ 
+ theorem recordBoot_to_canonical :
+     RMHalts recordLogicalProg recordBootLogicalState ↔
+       RMHalts recordLogicalProg recordCanonicalState :=
+-  (rmHalts_of_rmStepsEq recordBoot_rmSeg_0).trans ((rmHalts_of_rmStepsEq recordBoot_rmSeg_1).trans
+-    ((rmHalts_of_rmStepsEq recordBoot_rmSeg_2).trans
+-    ((rmHalts_of_rmStepsEq recordBoot_rmSeg_3).trans
+-    ((rmHalts_of_rmStepsEq recordBoot_rmSeg_4).trans
+-    ((rmHalts_of_rmStepsEq recordBoot_rmSeg_5).trans
+-    ((rmHalts_of_rmStepsEq recordBoot_rmSeg_6).trans
+-    ((rmHalts_of_rmStepsEq recordBoot_rmSeg_7).trans
+-    ((rmHalts_of_rmStepsEq recordBoot_rmSeg_8).trans
+-    ((rmHalts_of_rmStepsEq recordBoot_rmSeg_9).trans
+-    ((rmHalts_of_rmStepsEq recordBoot_rmSeg_10).trans
+-    ((rmHalts_of_rmStepsEq recordBoot_rmSeg_11).trans
+-    ((rmHalts_of_rmStepsEq recordBoot_rmSeg_12).trans
+-    ((rmHalts_of_rmStepsEq recordBoot_rmSeg_13).trans
+-    ((rmHalts_of_rmStepsEq recordBoot_rmSeg_14).trans
+-    ((rmHalts_of_rmStepsEq recordBoot_rmSeg_15).trans
+-    ((rmHalts_of_rmStepsEq recordBoot_rmSeg_16).trans
+-    ((rmHalts_of_rmStepsEq recordBoot_rmSeg_17).trans
+-    ((rmHalts_of_rmStepsEq recordBoot_rmSeg_18).trans
+-    ((rmHalts_of_rmStepsEq recordBoot_rmSeg_19).trans
+-    ((rmHalts_of_rmStepsEq recordBoot_rmSeg_20).trans
+-    ((rmHalts_of_rmStepsEq recordBoot_rmSeg_21).trans
+-    ((rmHalts_of_rmStepsEq recordBoot_rmSeg_22).trans
+-    (rmHalts_of_rmStepsEq recordBoot_rmSeg_23)))))))))))))))))))))))
++  (rmHalts_of_rmStepsEq recordBoot_rmSeg_0).trans ((rmHalts_of_rmStepsEq recordBoot_rmSeg_1).trans ((rmHalts_of_rmStepsEq recordBoot_rmSeg_2).trans ((rmHalts_of_rmStepsEq recordBoot_rmSeg_3).trans ((rmHalts_of_rmStepsEq recordBoot_rmSeg_4).trans ((rmHalts_of_rmStepsEq recordBoot_rmSeg_5).trans (rmHalts_of_rmStepsEq recordBoot_rmSeg_6))))))
+ 
+ end RecordInstanceBase
+ 
+--- a/Cryptids/Zf173/Equiv.lean
++++ b/Cryptids/Zf173/Equiv.lean
+@@ -35,7 +35,7 @@
+ open ConjectureMachines
+ 
+ /-- Main constructive equivalence for `zf_173` (`["propext", "Quot.sound"]`, no `Classical.choice`):
+-the 173-state candidate machine `ConjectureMachines.Zf173.candidate` halts on the all-blank tape
++the 172-state candidate machine `ConjectureMachines.Zf173.candidate` halts on the all-blank tape
+ if and only if O'Rear's `zf2.nql` Hilbert system is inconsistent (`ZFInconsistent`). -/
+ theorem halts_candidate_iff_zfInconsistent : Halts candidate ↔ ZFInconsistent :=
+   halts_candidate_iff_cGB2Inconsistent.trans
+--- a/third_party/jamesyc_busybeaver/machine.txt
++++ b/third_party/jamesyc_busybeaver/machine.txt
+@@ -1,4 +1,4 @@
+-1L112 1L161
++1L112 1L158
+ 1R3 0L44
+ 0R28 1L3
+ 0R6 0R5
+@@ -25,149 +25,148 @@
+ 0L23 1L24
+ 0L24 1L25
+ 0L25 1L26
+-0R170 1R27
++0R167 1R27
+ 1R29 1R28
+-0L28 0R170
+-0R27 1L164
++0L28 0R167
++0R27 1L161
+ 0R27 1L32
+-0L106 1L164
+-1R155 0L26
+-0R133 0L23
+-0L126 1L43
+-0L169 1L169
++0L106 1L161
++1R152 0L26
++0R130 0R24
++0L124 1L43
++0L166 1L166
+ 1R20 1L36
+-0L37 1L130
+-0L38 1L167
+-0R102 1L125
+-0L171 1L165
+-1R127 0R134
++0L37 1L128
++0L38 1L164
++0R102 1L123
++0L168 1L162
++0R115 0R131
+ 0L42 0L22
+ 1L1 1L44
+-0L163 1L0
+-0L161 1L147
++0L160 1L0
++0L158 1L144
+ 0L46 1L45
+-0L152 1L161
+-0L48 1L127
++0L149 1L158
++0L48 1L125
+ 0L49 1L41
+-0R135 1L171
++0R36 1L168
+ 0L57 0L10
+-0L40 1L159
+-0L171 1R62
++0L40 1L156
++0L168 1R62
+ 0L41 1L54
+-0L149 1L102
+-0L39 1R135
+-1R169 1L57
+-0L145 1L39
+-0L158 1R66
+-0L148 1L157
+-0L77 1R166
+-0L156 1L159
++0L146 1L102
++0L39 1R132
++1R166 1L57
++0L142 1L39
++0L155 1R66
++0L145 1L154
++0L77 1R163
++0L153 1L156
+ 0L60 1R67
+ 0L64 1L58
+-0L65 1L171
+-0L145 1L140
+-0L149 1L52
+-0R145 1L68
+-0L144 1L135
+-0L70 1L144
+-0L71 1L145
+-0L59 1L158
++0L65 1L168
++0L142 1L137
++0L146 1L52
++0R142 1L68
++0L141 1L132
++0L70 1L141
++0L71 1L142
++0L59 1L155
+ 0L57 1L73
+ 0L39 1L64
+-0L168 1R142
+-0R72 1L146
++0L165 1R139
++0R72 1L143
+ 0R53 1R75
+-0L76 1L158
++0L76 1L155
+ 0L79 1L78
+-0L158 1R75
++0L155 1R75
+ 0L43 1L81
+ 0L47 1L82
+-0L83 1L141
+-0L166 1L62
++0L83 1L138
++0L163 1L62
+ 0L85 1L74
+ 0L86 1L72
+-0L87 1L141
+-0L88 1L154
++0L87 1L138
++0L88 1L151
+ 0L89 1L66
+ 0L90 1L63
+ 0L91 1L61
+-0L92 1R154
++0L92 1R151
+ 0L93 1L56
+-0L94 1L160
++0L94 1L157
+ 0L95 1L55
+ 0L96 1L53
+ 0L97 0L22
+ 0L50 1L98
+-1R136 1L99
++1R133 1L99
+ 0L100 0L22
+-0L133 1R143
++0L130 1R140
+ 0L102 1L101
+-0L103 1L139
+-0R132 1L104
+-0L105 1L123
+-1R107 0L28
+-1R107 1L136
+-0L108 0R26
++0L103 1L136
++0R116 1L104
++0L105 1L121
++1R107 1R29
++1R107 1L133
++0L108 1R130
+ 1R33 1L109
+-0L108 1L126
++0L108 1L124
+ 0L62 1R114
+-0L163 1L33
++0L160 1L33
+ 1R9 0R21
+-0L138 0R19
+-1R107 0R22
+-1R163 0R13
+-0L117 0L24
++0L135 0R19
++0L42 0R26
+ 1L26 0L14
+-0L119 1L118
+-0L120 1L116
+---- 1L161
+-0L78 1L122
+-0R167 0L21
+-0L136 1L124
+-1R137 1R133
++0L117 1R107
++0L117 1L171
++--- 1L158
++0L78 1L120
++0R164 1R171
++0L133 1L122
++1R134 1R130
+ 1L16 0L20
+-0L127 1L33
+-0R120 1L128
+-0L129 0L10
++0L125 1L33
++0R118 1L126
++0L127 0L10
+ 0L114 1R39
+-0L42 0L25
+-0L147 1L132
++0L144 1L116
+ 0R12 1R4
+-0L169 1L56
+-1R134 1R113
++0L166 1L56
++1R131 1R113
+ 0R14 1R27
+-1R127 1L113
+-0L165 1L121
++1R125 1L113
++0L162 1L119
+ 0R74 1L39
+-0L57 1L149
+-0L80 1L153
++0L57 1L146
++0L80 1L150
+ 0L49 1L93
+ 0L69 1R96
+-0L160 1R54
+-0L35 1R171
+-1L15 1R150
+-0L159 1L56
+-0L39 1L146
++0L157 1R54
++0L35 1R168
++1L15 1R147
++0L156 1L56
++0L39 1L143
+ 0L33 1L34
+ 0L58 1L76
+-0L150 1L172
+-0L151 1R141
+-0L67 1R141
++0L147 1L169
++0L148 1R138
++0L67 1R138
+ 0R15 1R112
+-0L157 1R89
++0L154 1R89
+ 0L60 1R68
+-0L52 1L172
+-0L51 1R135
+-0R135 1R66
++0L52 1L169
++0L51 1R132
++0R132 1R66
+ 0L111 1L110
+-0R170 1R170
+-1L16 1R131
++0R167 1R167
++1L16 1R129
+ 0R27 1L31
+-0L126 1L125
+-0L84 1L142
++0L124 1L123
++0L84 1L139
+ 0L114 1L115
+ 0L75 1L77
+-1R169 0L10
+-0L30 1R162
+-0L39 1L152
+-0L131 1L163
++1R166 0L10
++0L30 1R159
++0L39 1L149
++0L129 1L160
++1R118 0L21
++0L116 1L170
+--- a/third_party/jamesyc_busybeaver/ZfThirdParty/TreeData.lean
++++ b/third_party/jamesyc_busybeaver/ZfThirdParty/TreeData.lean
+@@ -67,16 +67,17 @@
+ def dagNd_29 : DAGTree recordNumRegs := .node 10 dagNd_26 dagNd_28
+ def dagNd_30 : DAGTree recordNumRegs := .node 21 dagNd_13 dagNd_29
+ def dagNd_31 : DAGTree recordNumRegs := .leaf (.dec ⟨8, by decide⟩)
+-def dagNd_32 : DAGTree recordNumRegs := .node 2 dagNd_31 dagNd_4
++def dagNd_178 : DAGTree recordNumRegs := .leaf (.breakTo 2)
++def dagNd_32 : DAGTree recordNumRegs := .node 2 dagNd_31 dagNd_178
+ def dagNd_33 : DAGTree recordNumRegs := .leaf (.dec ⟨0, by decide⟩)
+-def dagNd_34 : DAGTree recordNumRegs := .leaf (.inc ⟨8, by decide⟩)
++def dagNd_34 : DAGTree recordNumRegs := .leaf (.inc ⟨7, by decide⟩)
+ def dagNd_35 : DAGTree recordNumRegs := .node 2 dagNd_34 dagNd_21
+ def dagNd_36 : DAGTree recordNumRegs := .node 3 dagNd_33 dagNd_35
+ def dagNd_37 : DAGTree recordNumRegs := .leaf (.inc ⟨0, by decide⟩)
+ def dagNd_38 : DAGTree recordNumRegs := .leaf (.decCont1 ⟨6, by decide⟩)
+ def dagNd_39 : DAGTree recordNumRegs := .node 2 dagNd_37 dagNd_38
+-def dagNd_40 : DAGTree recordNumRegs := .node 5 dagNd_36 dagNd_39
+-def dagNd_41 : DAGTree recordNumRegs := .node 7 dagNd_32 dagNd_40
++def dagNd_40 : DAGTree recordNumRegs := .node 5 dagNd_32 dagNd_36
++def dagNd_41 : DAGTree recordNumRegs := .node 7 dagNd_40 dagNd_39
+ def dagNd_42 : DAGTree recordNumRegs := .node 6 dagNd_31 dagNd_22
+ def dagNd_43 : DAGTree recordNumRegs := .leaf (.incContinue ⟨8, by decide⟩ 1)
+ def dagNd_44 : DAGTree recordNumRegs := .node 2 dagNd_17 dagNd_43

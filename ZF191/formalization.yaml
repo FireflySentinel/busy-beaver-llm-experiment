@@ -83,8 +83,7 @@ review:
     Independent re-check by a separate AI agent: clean rebuild with a freshly
     downloaded Mathlib cache (1,722 jobs); axiom audit; the dependency
     closures of both theorem types agree between Challenge-only and
-    Solution-only environments; nanoda 0.4.19 kernel replay of 25,462
-    declarations with no errors; an independent C simulator reproduces the
+    Solution-only environments; an independent C simulator reproduces the
     startup checkpoints. No human mathematical review.
 
 alignment:

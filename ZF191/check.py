@@ -139,7 +139,7 @@ def preflight():
           f"and {len(imported)} PA196 Foundation imports; "
           "all 382 machine rows.")
     print("PASS: only the two deliberate Challenge placeholders; Solution excludes Challenge.")
-    print("Source checks do not establish compilation, axiom closure, Comparator, or NanoDa success.")
+    print("Source checks do not establish compilation, axiom closure, or Comparator success.")
 
 
 def check_source_data(path):

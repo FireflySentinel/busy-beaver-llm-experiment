@@ -1,0 +1,119 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "ZF-consistency machine with 172 states"
+  description: >-
+    A binary 172-state Turing machine that halts from the blank tape if and
+    only if O'Rear's ZF Hilbert system derives v0 ∈ v0, with a Lean proof
+    given as a patch to the google-deepmind/cryptids formalization of the
+    173-state machine zf_173. By Gödel's second incompleteness theorem the
+    machine's nonhalting is not provable in ZF if ZF is consistent, so this
+    lowers the known upper bound for ZF-independence of Busy Beaver values
+    from 173 to 172 states.
+  authors: ["FireflySentinel"]
+  license: "Apache-2.0 (patch to cryptids); MIT (machine table)"
+  responsible_maintainers: ["FireflySentinel"]
+
+classification:
+  arxiv: ["math.LO", "cs.LO"]
+  msc2020: ["03F30", "03D10"]
+
+sources:
+  - title: "A 172-state binary Turing machine whose blank-tape halting is equivalent to the inconsistency of ZF"
+    type: original-proof
+    relationship: other
+    location: "README.md and ZF172/data/zf172.tm in this repository"
+  - title: "173-state ZF consistency machine (zf_173)"
+    authors: ["H. Hernan Moraldo"]
+    type: formalization
+    id: "https://github.com/google-deepmind/cryptids/tree/7089d0339824ea5ef3df38819ebb4bf93b18fb56/artifacts/zf_173"
+    relationship: background
+    note: >-
+      ZF172 keeps the zf_173 calculus C_NEQ + G_B2, register program,
+      arithmetic core, selector chains and return protocol, and its Lean
+      statements. ZF172/cryptids_zf172.patch changes 16 files of cryptids at
+      commit 7089d03.
+    license: "Apache-2.0"
+    author_endorsement: not-contacted
+  - title: "ZF180 (fresh candidate executes a Shift followed by the word with residual pointer n)"
+    authors: ["James Chang"]
+    type: other
+    id: "https://github.com/jamesyc/BusyBeaver/tree/main/ZF180"
+    relationship: background
+    note: >-
+      The same fetch rewrite appears in ZF185 in this repository (2026-12-01)
+      and in ZF180 (2026-12-02). No code from ZF180 is included here.
+    author_endorsement: not-contacted
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/cryptids/tree/7089d0339824ea5ef3df38819ebb4bf93b18fb56"
+    relationship: builds-on
+    note: >-
+      Same statements as zf_173 (theorem names kept): halting iff
+      ZFInconsistent, nonhalting, and the PA-provable equivalences. The table
+      is replaced, the fetch of a fresh candidate is rewritten (one instruction
+      of the register program and one tree node), the tree is re-associated
+      and the startup checkpoints are recomputed.
+
+status:
+  scope: >-
+    The exact literal 172-state machine: halting iff O'Rear's ZF Hilbert
+    system proves v0 ∈ v0, nonhalting, and PA-provability of the halting
+    equivalence. Gödel's second incompleteness theorem, used to conclude
+    unprovability in ZF, is not formalized, as for zf_173.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: agent
+      models: ["Claude Opus 5.5"]
+      framework: "internal agent harness"
+      tool_setup: "Obtained with an internal agent harness using Claude Opus 5.5."
+      cost:
+        spend_usd: "about 25 USD of cloud compute plus subscription"
+        hardware: "local machine and a cloud VM"
+  spend_usd: "about 25 USD of cloud compute plus subscription"
+  notes: >-
+    The construction and its Lean proof were produced by LLM agents. A human
+    set the goal and checked results only through automated tools.
+
+fidelity:
+  divergences: "none known"
+
+review:
+  status: "self-assessed"
+  reviewers: ["none"]
+  notes: >-
+    Independent re-check on a fresh cloud machine: fresh clone of cryptids
+    7089d03 with the patch applied; lake build of Challenge, Cryptids.Zf173
+    and Cryptids.Semantics.PA (3,422 jobs, no error, no sorry); the three
+    upstream lake comparator configurations for zf_173 accepted by the Lean
+    kernel; axiom audit; Challenge.lean differs from upstream only in the
+    state count of the machine type and two doc strings; the table is
+    byte-identical to ZF172/data/zf172.tm, has 172 reachable states and one
+    halting transition; an independent C simulator runs the machine for
+    2x10^10 steps without halting. No human mathematical review.
+
+alignment:
+  namespace: "ConjectureMachines.Zf173"
+  statements:
+    - source: "Blank-tape halting iff ZF is inconsistent."
+      lean: "ConjectureMachines.Zf173.Semantics.halts_candidate_iff_zfInconsistent"
+      module: "Cryptids.Zf173"
+      status: "proved"
+    - source: "Blank-tape nonhalting."
+      lean: "ConjectureMachines.Zf173.Semantics.not_halts_candidate"
+      module: "Cryptids.Zf173"
+      status: "proved"
+    - source: "PA proves: halting iff ZF is inconsistent."
+      lean: "ConjectureMachines.Semantics.PA.paProvable_halts_zf173_iff_zfInconsistent"
+      module: "Cryptids.Semantics.PA.Zf173"
+      status: "proved"
+
+acknowledgements: >-
+  H. Hernan Moraldo's zf_173 and its Lean formalization in
+  google-deepmind/cryptids (Apache-2.0); James Chang's ZF192 machine data
+  (MIT) and ZF180; the Busy Beaver Challenge community.
