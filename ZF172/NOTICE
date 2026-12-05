@@ -1,6 +1,39 @@
-ZF172/cryptids_zf172.patch modifies files of google-deepmind/cryptids
-(https://github.com/google-deepmind/cryptids, commit 7089d03), which are
-licensed under the Apache License, Version 2.0. The patch is distributed under
-the same licence. third_party/jamesyc_busybeaver/machine.txt in cryptids is
-derived from James Chang's ZF192 (MIT); the replacement table in the patch and
-ZF172/data/zf172.tm are released under the MIT licence of this repository.
+ZF172 is a self-contained Lean project derived from google-deepmind/cryptids
+(https://github.com/google-deepmind/cryptids, commit
+7089d0339824ea5ef3df38819ebb4bf93b18fb56).
+
+Files under Cryptids/, third_party/jamesyc_busybeaver/ZfThirdParty/,
+artifacts/ and baselines/ are copied from cryptids at that commit. Files of
+cryptids are licensed under the Apache License, Version 2.0 (CRYPTIDS_LICENSE).
+ZF172/Challenge.lean is derived from cryptids' Challenge.lean and keeps its
+copyright notice.
+
+Files changed from cryptids 7089d03 (the same changes as
+cryptids_zf172.patch, which is the diff against upstream):
+
+  Cryptids/Machines.lean
+  Cryptids/Semantics/PA/Zf173/CEnumSoundnessBase.lean
+  Cryptids/Semantics/Zf173/CGB2Core.lean
+  Cryptids/Zf173/Bridge.lean
+  Cryptids/Zf173/CGB2Calc.lean
+  Cryptids/Zf173/ConstructiveEnum.lean
+  Cryptids/Zf173/Core/Bootloader.lean
+  Cryptids/Zf173/Core/CEnumSimArith.lean
+  Cryptids/Zf173/Core/CProofArith.lean
+  Cryptids/Zf173/Core/MachineDef.lean
+  Cryptids/Zf173/Core/VMCorrectnessBase.lean
+  Cryptids/Zf173/Equiv.lean
+  third_party/jamesyc_busybeaver/ZfThirdParty/TreeData.lean
+  third_party/jamesyc_busybeaver/machine.txt (replaced by the ZF172 table)
+  ZF172/Challenge.lean (restricted to the ZF172 statements; from Challenge.lean)
+
+cryptids_zf172.patch also changes Challenge.lean and Cryptids/Zf173.lean,
+which are not part of this project. ZF172/Solution.lean, lakefile.toml,
+lean-toolchain, lake-manifest.json, comparator.json, formalization.yaml and
+scripts/ are new.
+
+third_party/jamesyc_busybeaver/ in cryptids is derived from James Chang's ZF192
+(https://github.com/jamesyc/BusyBeaver, MIT; see
+third_party/jamesyc_busybeaver/JAMESYC_LICENSE). The ZF172 table
+(third_party/jamesyc_busybeaver/machine.txt, identical to data/zf172.tm) is
+released under the MIT licence of this repository.

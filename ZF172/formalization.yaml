@@ -5,14 +5,15 @@ project:
   name: "ZF-consistency machine with 172 states"
   description: >-
     A binary 172-state Turing machine that halts from the blank tape if and
-    only if O'Rear's ZF Hilbert system derives v0 ∈ v0, with a Lean proof
-    given as a patch to the google-deepmind/cryptids formalization of the
-    173-state machine zf_173. By Gödel's second incompleteness theorem the
-    machine's nonhalting is not provable in ZF if ZF is consistent, so this
-    lowers the known upper bound for ZF-independence of Busy Beaver values
-    from 173 to 172 states.
+    only if O'Rear's ZF Hilbert system derives v0 ∈ v0, never halts, and is
+    such that first-order Peano Arithmetic proves the equivalence between its
+    halting and the inconsistency of ZF. The Lean proof adapts the
+    google-deepmind/cryptids formalization of the 173-state machine zf_173.
+    By Gödel's second incompleteness theorem the machine's nonhalting is not
+    provable in ZF if ZF is consistent, so this lowers the known upper bound
+    for ZF-independence of Busy Beaver values from 173 to 172 states.
   authors: ["FireflySentinel"]
-  license: "Apache-2.0 (patch to cryptids); MIT (machine table)"
+  license: "MIT"
   responsible_maintainers: ["FireflySentinel"]
 
 classification:
@@ -23,17 +24,20 @@ sources:
   - title: "A 172-state binary Turing machine whose blank-tape halting is equivalent to the inconsistency of ZF"
     type: original-proof
     relationship: other
-    location: "README.md and ZF172/data/zf172.tm in this repository"
+    location: "README.md, ZF172/data/zf172.tm and ZF172/ZF172/Challenge.lean in this repository"
   - title: "173-state ZF consistency machine (zf_173)"
     authors: ["H. Hernan Moraldo"]
-    type: formalization
+    type: other
     id: "https://github.com/google-deepmind/cryptids/tree/7089d0339824ea5ef3df38819ebb4bf93b18fb56/artifacts/zf_173"
-    relationship: background
+    relationship: other
     note: >-
-      ZF172 keeps the zf_173 calculus C_NEQ + G_B2, register program,
-      arithmetic core, selector chains and return protocol, and its Lean
-      statements. ZF172/cryptids_zf172.patch changes 16 files of cryptids at
-      commit 7089d03.
+      ZF172 is obtained from zf_173 by changing how a fresh candidate is
+      fetched and re-synthesizing the decoder table. It keeps the zf_173
+      calculus C_NEQ + G_B2, register program, arithmetic core, selector
+      chains and return protocol, and its Lean statements. The Lean project
+      ZF172/ consists of the cryptids modules (commit 7089d03) that the
+      ZF172 statements need, with 13 of them changed (listed in ZF172/NOTICE;
+      ZF172/cryptids_zf172.patch is the diff against upstream).
     license: "Apache-2.0"
     author_endorsement: not-contacted
   - title: "ZF180 (fresh candidate executes a Shift followed by the word with residual pointer n)"
@@ -87,30 +91,39 @@ review:
   status: "self-assessed"
   reviewers: ["none"]
   notes: >-
-    Independent re-check on a fresh cloud machine: fresh clone of cryptids
-    7089d03 with the patch applied; lake build of Challenge, Cryptids.Zf173
-    and Cryptids.Semantics.PA (3,422 jobs, no error, no sorry); the three
-    upstream lake comparator configurations for zf_173 accepted by the Lean
-    kernel; axiom audit; Challenge.lean differs from upstream only in the
-    state count of the machine type and two doc strings; the table is
-    byte-identical to ZF172/data/zf172.tm, has 172 reachable states and one
-    halting transition; an independent C simulator runs the machine for
-    2x10^10 steps without halting. No human mathematical review.
+    Rebuilt on a fresh cloud machine: lake build ZF172.Challenge
+    ZF172.Solution (3,407 jobs, no error, sorry only in the five statement
+    placeholders of the Challenge) and lake comparator with
+    ZF172/comparator.json accepted by the Lean kernel. Independently, the same
+    changes applied as a patch to a fresh clone of cryptids 7089d03 pass
+    lake build of Challenge, Cryptids.Zf173 and Cryptids.Semantics.PA (3,422
+    jobs) and the three upstream lake comparator configurations for zf_173;
+    the table is byte-identical to ZF172/data/zf172.tm, has 172 reachable
+    states and one halting transition; an independent C simulator runs the
+    machine for 2x10^10 steps without halting. No human mathematical review.
 
 alignment:
-  namespace: "ConjectureMachines.Zf173"
+  namespace: "ConjectureMachines"
   statements:
     - source: "Blank-tape halting iff ZF is inconsistent."
       lean: "ConjectureMachines.Zf173.Semantics.halts_candidate_iff_zfInconsistent"
-      module: "Cryptids.Zf173"
+      module: "Cryptids.Zf173.Equiv"
       status: "proved"
     - source: "Blank-tape nonhalting."
       lean: "ConjectureMachines.Zf173.Semantics.not_halts_candidate"
-      module: "Cryptids.Zf173"
+      module: "Cryptids.Zf173.Equiv"
       status: "proved"
     - source: "PA proves: halting iff ZF is inconsistent."
       lean: "ConjectureMachines.Semantics.PA.paProvable_halts_zf173_iff_zfInconsistent"
-      module: "Cryptids.Semantics.PA.Zf173"
+      module: "Cryptids.Semantics.PA.Zf173.Link4"
+      status: "proved"
+    - source: "The PA halting sentence holds in the standard model iff the machine halts."
+      lean: "ConjectureMachines.Semantics.PA.paHalts_holds_iff_halts"
+      module: "Cryptids.Semantics.PA.Adequacy"
+      status: "proved"
+    - source: "The PA sentence for ZF inconsistency holds in the standard model iff ZF is inconsistent."
+      lean: "ConjectureMachines.Semantics.PA.paZFInconsistent_holds_iff_zfInconsistent"
+      module: "Cryptids.Semantics.PA.Adequacy"
       status: "proved"
 
 acknowledgements: >-

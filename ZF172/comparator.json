@@ -1,0 +1,16 @@
+{
+  "challenge_module": "ZF172.Challenge",
+  "solution_module": "ZF172.Solution",
+  "theorem_names": [
+    "ConjectureMachines.Zf173.Semantics.halts_candidate_iff_zfInconsistent",
+    "ConjectureMachines.Zf173.Semantics.not_halts_candidate",
+    "ConjectureMachines.Semantics.PA.paProvable_halts_zf173_iff_zfInconsistent",
+    "ConjectureMachines.Semantics.PA.paHalts_holds_iff_halts",
+    "ConjectureMachines.Semantics.PA.paZFInconsistent_holds_iff_zfInconsistent"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -1,0 +1,29 @@
+name = "ZF172"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["ZF172"]
+
+# Same options as google-deepmind/cryptids at commit 7089d03.
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+weak.linter.style.header = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "1f414401f69059aa7eead47b53ee40bd38455eeb"
+
+[[lean_lib]]
+name = "Cryptids"
+
+[[lean_lib]]
+name = "ZfThirdParty"
+srcDir = "third_party/jamesyc_busybeaver"
+globs = ["ZfThirdParty.+"]
+
+[[lean_lib]]
+name = "ZF172"
+roots = ["ZF172.Challenge", "ZF172.Solution"]

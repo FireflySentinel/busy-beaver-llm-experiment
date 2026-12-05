@@ -2,9 +2,28 @@ name: Palomar preflight
 
 on:
   workflow_dispatch:
+    inputs:
+      project:
+        description: Project to check
+        required: true
+        default: ZF172
+        type: choice
+        options: [ZF172, ZF185, ZF187, ZF189, ZF191]
 
 jobs:
+  palomar-preflight-zf172:
+    if: inputs.project == 'ZF172'
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@c24b5f1d249c7ada417b13c4875b126a40b693eb
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: c24b5f1d249c7ada417b13c4875b126a40b693eb
+      request_id: preflightzf5
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"project_path":"ZF172","comparator_config_path":"ZF172/comparator.json","authorization_relationship":"I am a responsible author or maintainer"}'
   palomar-preflight:
+    if: inputs.project == 'ZF191'
     uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@351a8fde2398f75215fc3e4ada37061d0ef4f151
     with:
       repository: ${{ github.repository }}
@@ -15,6 +34,7 @@ jobs:
       execution_profile: palomar-standard-v1
       options: '{"project_path":"ZF191","comparator_config_path":"ZF191/comparator.json","authorization_relationship":"I am a responsible author or maintainer"}'
   palomar-preflight-zf189:
+    if: inputs.project == 'ZF189'
     uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@351a8fde2398f75215fc3e4ada37061d0ef4f151
     with:
       repository: ${{ github.repository }}
@@ -25,6 +45,7 @@ jobs:
       execution_profile: palomar-standard-v1
       options: '{"project_path":"ZF189","comparator_config_path":"ZF189/comparator.json","authorization_relationship":"I am a responsible author or maintainer"}'
   palomar-preflight-zf187:
+    if: inputs.project == 'ZF187'
     uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@351a8fde2398f75215fc3e4ada37061d0ef4f151
     with:
       repository: ${{ github.repository }}
@@ -35,6 +56,7 @@ jobs:
       execution_profile: palomar-standard-v1
       options: '{"project_path":"ZF187","comparator_config_path":"ZF187/comparator.json","authorization_relationship":"I am a responsible author or maintainer"}'
   palomar-preflight-zf185:
+    if: inputs.project == 'ZF185'
     uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@351a8fde2398f75215fc3e4ada37061d0ef4f151
     with:
       repository: ${{ github.repository }}
