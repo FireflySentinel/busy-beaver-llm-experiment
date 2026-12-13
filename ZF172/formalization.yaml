@@ -9,9 +9,9 @@ project:
     such that first-order Peano Arithmetic proves the equivalence between its
     halting and the inconsistency of ZF. The Lean proof adapts the
     google-deepmind/cryptids formalization of the 173-state machine zf_173.
-  authors: ["FireflySentinel"]
+  authors: ["Alex Gu"]
   license: "MIT"
-  responsible_maintainers: ["FireflySentinel"]
+  responsible_maintainers: ["Alex Gu"]
 
 classification:
   arxiv: ["math.LO", "cs.LO"]

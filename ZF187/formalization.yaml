@@ -10,9 +10,9 @@ project:
     unprovability in both directions. The halting sentence expresses the
     literal machine's behavior in every ZF model. This lowers the known upper
     bound for ZF-independence of Busy Beaver values from 189 to 187 states.
-  authors: ["FireflySentinel"]
+  authors: ["Alex Gu"]
   license: "MIT"
-  responsible_maintainers: ["FireflySentinel"]
+  responsible_maintainers: ["Alex Gu"]
 
 classification:
   arxiv: ["math.LO", "cs.LO"]
