@@ -9,9 +9,6 @@ project:
     such that first-order Peano Arithmetic proves the equivalence between its
     halting and the inconsistency of ZF. The Lean proof adapts the
     google-deepmind/cryptids formalization of the 173-state machine zf_173.
-    By Gödel's second incompleteness theorem the machine's nonhalting is not
-    provable in ZF if ZF is consistent, so this lowers the known upper bound
-    for ZF-independence of Busy Beaver values from 173 to 172 states.
   authors: ["FireflySentinel"]
   license: "MIT"
   responsible_maintainers: ["FireflySentinel"]
@@ -21,15 +18,11 @@ classification:
   msc2020: ["03F30", "03D10"]
 
 sources:
-  - title: "A 172-state binary Turing machine whose blank-tape halting is equivalent to the inconsistency of ZF"
-    type: original-proof
-    relationship: other
-    location: "README.md, ZF172/data/zf172.tm and ZF172/ZF172/Challenge.lean in this repository"
   - title: "173-state ZF consistency machine (zf_173)"
     authors: ["H. Hernan Moraldo"]
     type: other
     id: "https://github.com/google-deepmind/cryptids/tree/7089d0339824ea5ef3df38819ebb4bf93b18fb56/artifacts/zf_173"
-    relationship: other
+    relationship: adapts
     note: >-
       ZF172 is obtained from zf_173 by changing how a fresh candidate is
       fetched and re-synthesizing the decoder table. It keeps the zf_173
@@ -64,8 +57,7 @@ status:
   scope: >-
     The exact literal 172-state machine: halting iff O'Rear's ZF Hilbert
     system proves v0 ∈ v0, nonhalting, and PA-provability of the halting
-    equivalence. Gödel's second incompleteness theorem, used to conclude
-    unprovability in ZF, is not formalized, as for zf_173.
+    equivalence.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]

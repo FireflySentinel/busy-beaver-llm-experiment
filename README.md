@@ -1,7 +1,7 @@
 **Disclaimer** *This repository contains work-in-progress, written largely by LLM. Its content has not been satisfactorily vetted. All claims should be understood as tentative, pending verification.* Novel constructions should be attributed to Gemini 4 Neon, Claude Fable 5.2 and Claude Opus 5.5.
 
 #### Current project status ####
-- **ZF172** (2026-12-04): a 172-state binary Turing machine that halts from the blank tape if and only if ZF is inconsistent, with a complete Lean 4 proof. This lowers the known upper bound to **N_ZF ≤ 172**. The [bbchallenge wiki](https://wiki.bbchallenge.org/wiki/Logical_independence) currently lists 173 ([zf_173](https://github.com/google-deepmind/cryptids/tree/main/artifacts/zf_173), H. Hernan Moraldo, 2026-12-03).
+- **ZF172** (2026-12-04): a 172-state binary Turing machine that halts from the blank tape if and only if O'Rear's Hilbert system for ZF derives v₀ ∈ v₀, with a complete Lean 4 proof. The [bbchallenge wiki](https://wiki.bbchallenge.org/wiki/Logical_independence) currently lists 173 ([zf_173](https://github.com/google-deepmind/cryptids/tree/main/artifacts/zf_173), H. Hernan Moraldo, 2026-12-03).
 - **ZF185** (2026-12-01): a 185-state machine with a complete Lean 4 proof, built on ZF192.
 
 ## This project ##
@@ -35,7 +35,7 @@ ZF185–ZF191 build on [ZF192](https://github.com/jamesyc/BusyBeaver/tree/main/Z
 3. `ConjectureMachines.Semantics.PA.paProvable_halts_zf173_iff_zfInconsistent`: first-order Peano Arithmetic proves the same equivalence;
 4. `ConjectureMachines.Semantics.PA.paHalts_holds_iff_halts` and `ConjectureMachines.Semantics.PA.paZFInconsistent_holds_iff_zfInconsistent`: in the standard model the two PA sentences mean "the machine halts" and `ZFInconsistent`.
 
-All five use at most `propext`, `Classical.choice`, `Quot.sound`. If ZF proved the machine's nonhalting it would prove its own consistency, so by Gödel's second incompleteness theorem (not formalized, as for zf_173) a consistent ZF does not prove it. The names `zf173` and `Zf173` are kept from cryptids; in ZF172/ they refer to the 172-state machine.
+All five use at most `propext`, `Classical.choice`, `Quot.sound`. The names `zf173` and `Zf173` are kept from cryptids; in ZF172/ they refer to the 172-state machine.
 
 For ZF185–ZF191, the Lean 4.35.0 proof establishes, to the same statement standard as ZF192:
 
